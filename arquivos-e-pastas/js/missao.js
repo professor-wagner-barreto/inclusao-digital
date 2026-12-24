@@ -61,8 +61,8 @@
               return err(`${f.length === 1 ? 'falta o arquivo' : 'faltam os arquivos'} ${lista(f.map((i) => NOME[i]))}. Veja na Lixeira ou extraia de novo`);
             } },
           { n: '5.2', nome: 'Renomear a pasta e mostrar ao site', passos: [
-            'Volte para **Downloads** e clique uma vez na pasta nova, só para selecionar. É a pasta, não o pacote .zip.',
-            'Aperte **F2**, digite **Documentos da Empresa** e aperte **Enter**.',
+            'Volte para **Downloads**. Clique com o **botão direito** na pasta nova e escolha **Renomear**. É na pasta, não no pacote .zip.',
+            'Apague o nome antigo, digite "++Documentos da Empresa++" e tecle **Enter**.',
             { t: 'Agora mostre a pasta ao site. Clique no botão, ache a pasta **Documentos da Empresa** em Downloads, selecione e confirme. O navegador vai pedir permissão: aceite.', acao: 'escolher' }],
             ok: (P) => {
               if (!P) return PEND;
@@ -84,7 +84,7 @@
           ]],
         ],
         exs: [
-          { n: '5.3', nome: 'Criar as pastas dos setores', txt: ['Dentro de Documentos da Empresa, crie quatro pastas: Clientes, Financeiro, Imagens e Recursos Humanos.'],
+          { n: '5.3', nome: 'Criar as pastas dos setores', txt: ['Dentro de Documentos da Empresa, crie quatro pastas: "++Clientes++", "++Financeiro++", "++Imagens++" e "++Recursos Humanos++".'],
             ok: (P) => {
               if (!P) return PEND;
               const f = PASTAS.filter((n) => !noTopo(P, M.norm(n))); if (!f.length) return OK;
@@ -97,7 +97,7 @@
             ok: (P) => (P && avaliaMover(P, { fachada: ['imagens'], estoque: ['imagens'], balcao: ['imagens'] }, 'na pasta Imagens')) || PEND },
           { n: '5.5', nome: 'Clientes e Recursos Humanos', txt: ['Mova lista_clientes e pedido_padaria para Clientes.', 'Mova escala_de_folgas e folha_de_ponto para Recursos Humanos.', 'Existe também uma "lista_clientes - Copia". Deixe onde está, ela é assunto para depois.'],
             ok: (P) => (P && avaliaMover(P, { clientes: ['clientes'], pedido: ['clientes'], escala: ['recursos humanos'], ponto: ['recursos humanos'] }, 'na pasta certa')) || PEND },
-          { n: '5.6', nome: 'Financeiro separado por ano', txt: ['Dentro da pasta Financeiro, crie duas pastas: 2025 e 2026.', 'Mova cada boleto e cada nota fiscal para a pasta do seu ano. O ano está no nome do arquivo.'],
+          { n: '5.6', nome: 'Financeiro separado por ano', txt: ['Dentro da pasta Financeiro, crie duas pastas: "++2025++" e "++2026++".', 'Mova cada boleto e cada nota fiscal para a pasta do seu ano. O ano está no nome do arquivo.'],
             ok: (P) => {
               if (!P) return PEND;
               const D = { energia: ['financeiro', '2025'], papel: ['financeiro', '2025'], internet: ['financeiro', '2026'], limpeza: ['financeiro', '2026'] };
@@ -119,7 +119,7 @@
           ]],
         ],
         exs: [
-          { n: '5.7', nome: 'O arquivo misterioso', txt: ['Abra o Documento1 e descubra o que ele é. Feche o arquivo.', 'Renomeie para contrato_aluguel (F2) e mova para a pasta do setor que está escrito nele.'],
+          { n: '5.7', nome: 'O arquivo misterioso', txt: ['Abra o Documento1 e descubra o que ele é. Feche o arquivo.', 'Clique com o **botão direito** nele, escolha **Renomear**, digite "++contrato_aluguel++" e tecle **Enter**.', 'Depois mova o arquivo para a pasta do setor que está escrito nele.'],
             ok: (P) => {
               const f = P && tem(P, 'contrato').filter((x) => x.onde[0] !== 'backup'); if (!f || !f.length) return PEND;
               const nome = (x) => /^contrato (de |do )?aluguel$/.test(x.n), lugar = (x) => x.onde[0] === 'financeiro';
@@ -145,7 +145,7 @@
           ]],
         ],
         exs: [
-          { n: '5.10', nome: 'Fazer uma cópia de segurança', txt: ['Em Documentos da Empresa, crie a pasta Backup.', 'Copie lista_clientes para ela. A original precisa continuar na pasta Clientes.'],
+          { n: '5.10', nome: 'Fazer uma cópia de segurança', txt: ['Em Documentos da Empresa, crie a pasta "++Backup++".', 'Copie lista_clientes para ela. A original precisa continuar na pasta Clientes.'],
             ok: (P) => {
               if (!P || !noTopo(P, 'backup')) return PEND;
               const c = tem(P, 'clientes'), b = c.some((f) => f.onde[0] === 'backup'), o = c.some((f) => f.onde[0] === 'clientes');
@@ -160,7 +160,7 @@
               if (s.length) return err(`falta excluir ${lista(s.map((x) => M.semExt(x.nome)))}`);
               return f.length ? err(`sumiu também ${lista(f.map((i) => NOME[i]))}. Abra a Lixeira, clique com o botão direito no arquivo e escolha Restaurar`) : OK;
             } },
-          { n: '5.12', nome: 'Deixar um aviso para a equipe', txt: ['' + (LINUX ? 'Abra o editor de texto simples do computador' : 'Abra o Bloco de Notas (menu Iniciar, digite bloco de notas)') + ' e escreva o que tem em cada uma das pastas Clientes, Financeiro, Imagens e Recursos Humanos.', 'Na última linha, escreva Organizado por: e o seu nome.', 'Em Arquivo, Salvar como, salve com o nome leia-me dentro de Documentos da Empresa.'],
+          { n: '5.12', nome: 'Deixar um aviso para a equipe', txt: ['' + (LINUX ? 'Abra o editor de texto simples do computador' : 'Abra o Bloco de Notas (menu Iniciar, digite bloco de notas)') + ' e escreva o que tem em cada uma das pastas Clientes, Financeiro, Imagens e Recursos Humanos.', 'Na última linha, escreva "++Organizado por:++" e o seu nome.', 'Em Arquivo, Salvar como, salve com o nome "++leia-me++" dentro de Documentos da Empresa.'],
             ok: (P) => {
               const v = P && tem(P, 'leiame'); if (!v || !v.length) return PEND;
               const f = v.find((x) => x.txt != null); if (!f) return v.some((x) => x.erro) ? PEND : err('salve pelo Bloco de Notas, para o arquivo ser do tipo texto (.txt)');
@@ -170,7 +170,7 @@
               if (p.length) return err(`o texto ainda não fala de ${lista(p)}`);
               return /organizad[oa] por\s*:?\s*[a-z]{2,}/.test(t) ? OK : err('falta a última linha: Organizado por: e o seu nome');
             } },
-          { n: '5.13', nome: 'Compactar as imagens', txt: ['Clique com o botão direito na pasta Imagens e crie o pacote. ' + (LINUX ? 'Escolha Comprimir e o formato .zip.' : 'No Windows 11: Compactar para, Arquivo ZIP. Nos mais antigos: Enviar para, Pasta compactada.'), 'O pacote deve se chamar Imagens e ficar em Documentos da Empresa, ao lado das outras pastas.'],
+          { n: '5.13', nome: 'Compactar as imagens', txt: ['Clique com o botão direito na pasta Imagens e crie o pacote. ' + (LINUX ? 'Escolha Comprimir e o formato .zip.' : 'No Windows 11: Compactar para, Arquivo ZIP. Nos mais antigos: Enviar para, Pasta compactada.'), 'O pacote deve se chamar "++Imagens++" e ficar em Documentos da Empresa, ao lado das outras pastas.'],
             ok: (P) => {
               const z = P && P.files.filter((f) => f.ext === 'zip' && !f.n.startsWith('arquivos do renato')); if (!z || !z.length) return PEND;
               const f = z.find((x) => x.n === 'imagens'); if (!f) return err(`o pacote se chama "${M.semExt(z[0].nome)}". Renomeie para Imagens`);

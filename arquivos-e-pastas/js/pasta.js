@@ -8,7 +8,7 @@
   const LIMITE = 400, NIVEIS = 6, MAX_LER = 8 * 1024 * 1024;
 
   // "Lista_Clientes - Cópia" e "lista clientes copia" viram o mesmo texto
-  M.norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[_\-\s.]+/g, ' ').trim();
+  M.norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/["“”']/g, '').replace(/[_\-\s.]+/g, ' ').trim();
   // Tira também extensão repetida: o Windows esconde a extensão e é comum sobrar "arquivo.txt.txt"
   M.semExt = (s) => s.replace(/(\.(txt|pdf|jpe?g|png|zip|docx?|rtf|lnk))+$/i, '');
   M.ext = (s) => (s.match(/\.([a-z0-9]+)$/i) || ['', ''])[1].toLowerCase();

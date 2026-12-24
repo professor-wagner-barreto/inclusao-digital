@@ -124,12 +124,12 @@
 <p class="muted">Clique numa linha para voltar ao exercício.</p><div class="recomeco"><button type="button" class="btn" data-ac="recomecar">↺ Recomeçar esta missão do zero</button><span class="muted">O progresso fica salvo só neste navegador, neste computador.</span></div></div>`);
     $('cheia').scrollTop = y;
   };
-  const neg = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  const neg = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\+\+(.+?)\+\+/g, '<span class="dig">$1</span>');
   const painel = (t) => {
     const i = ORDEM.indexOf(t.id);
     $('painel').innerHTML = `<h1>${esc(t.titulo)}</h1><p class="tempo">${esc(t.tempo)}</p><div class="rec"><span class="av" aria-hidden="true">C</span><div class="bal"><b>Célia, do administrativo</b><p>${esc(t.recado)}</p></div></div>`
       + t.conceitos.map(([n, l]) => `<section class="conc"><h2>CONCEITO · ${esc(n)}</h2>${l.map((x) => `<p>${esc(x)}</p>`).join('')}</section>`).join('')
-      + t.exs.map((e) => `<section class="ex" id="ex-${e.n}"><h2>► EXERCÍCIO ${e.n} · ${esc(e.nome)}</h2>${e.passos ? `<ol class="passos">${e.passos.map((x) => `<li>${neg(x.t || x)}${x.acao ? `<div id="ac-${x.acao}"></div>` : ''}</li>`).join('')}</ol>` : e.txt.map((x) => `<p>${esc(x)}</p>`).join('')}${e.campo ? `<div class="resp"><label>${esc(e.campo)}<input data-r="${e.n}" value="${esc(S.resp[e.n] || '')}" placeholder="${esc(e.ex)}" maxlength="60" autocomplete="off" spellcheck="false"></label><button type="button" class="btn">Conferir</button></div>` : ''}<div class="sit ${st(e.n)[0]}" data-s="${e.n}">${esc(stTxt(st(e.n), e.n))}</div></section>`).join('')
+      + t.exs.map((e) => `<section class="ex" id="ex-${e.n}"><h2>► EXERCÍCIO ${e.n} · ${esc(e.nome)}</h2>${e.passos ? `<ol class="passos">${e.passos.map((x) => `<li>${neg(x.t || x)}${x.acao ? `<div id="ac-${x.acao}"></div>` : ''}</li>`).join('')}</ol>` : e.txt.map((x) => `<p>${neg(x)}</p>`).join('')}${e.campo ? `<div class="resp"><label>${esc(e.campo)}<input data-r="${e.n}" value="${esc(S.resp[e.n] || '')}" placeholder="${esc(e.ex)}" maxlength="60" autocomplete="off" spellcheck="false"></label><button type="button" class="btn">Conferir</button></div>` : ''}<div class="sit ${st(e.n)[0]}" data-s="${e.n}">${esc(stTxt(st(e.n), e.n))}</div></section>`).join('')
       + `<div class="nave"><button type="button" class="btn" data-ir="${ORDEM[i - 1]}">‹ Anterior</button><button type="button" class="btn pri" data-ir="${ORDEM[i + 1]}">Próximo ›</button></div>`;
     $('painel').querySelectorAll('[data-r]').forEach((c) => { const v = () => { S.resp[c.dataset.r] = c.value; avaliar(); }; c.onchange = v; c.onkeydown = (e) => { if (e.key === 'Enter') v(); }; });
   };
