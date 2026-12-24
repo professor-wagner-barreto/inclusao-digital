@@ -102,7 +102,7 @@
         if (!c) {
           const b = new Uint8Array(await file.arrayBuffer()); c = {};
           if (f.ext === 'zip') c.zip = M.zipNomes(b);
-          else if (leia) { if (f.ext === 'txt') c.txt = M.texto(b); } else {
+          else if (leia) { if (f.ext === 'txt' || !f.ext) c.txt = M.texto(b); } else {
             c.id = porHash[M.fnv(b)];
             if (!c.id && f.ext === 'txt') { const m = M.texto(b).match(/Código do arquivo: (GIR-\d+)/); if (m) c.id = porCod[m[1]]; }
           }
