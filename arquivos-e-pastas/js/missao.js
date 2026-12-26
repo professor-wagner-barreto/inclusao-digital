@@ -34,7 +34,8 @@
   };
 
   window.MISSAO = {
-    fora: (P) => M.norm(P.nome) !== ALVO && P.dirs.some((d) => M.norm(d[d.length - 1]) === ALVO),
+    // Por que a pasta escolhida não serve: '' (serve), 'fora' (a certa está dentro dela), 'renomear' (é a certa, com o nome antigo) ou 'outra'
+    errada: (P) => (M.norm(P.nome) === ALVO ? '' : P.dirs.some((d) => M.norm(d[d.length - 1]) === ALVO) ? 'fora' : PRECISA.filter((i) => tem(P, i).length).length > PRECISA.length / 2 ? 'renomear' : 'outra'),
     titulo: 'Missão 5 · Arquivos e pastas da empresa',
     temas: [
       {
@@ -63,12 +64,12 @@
           { n: '5.2', nome: 'Renomear a pasta e mostrar ao site', passos: [
             'Volte para **Downloads**. Clique com o **botão direito** na pasta nova e escolha **Renomear**. É na pasta, não no pacote .zip.',
             'Apague o nome antigo, digite "++Documentos da Empresa++" e tecle **Enter**.',
-            { t: 'Agora mostre a pasta ao site. Clique no botão, ache a pasta **Documentos da Empresa** em Downloads, selecione e confirme. O navegador vai pedir permissão: aceite.', acao: 'escolher' }],
+            { t: 'Agora mostre a pasta ao site. Clique no botão, ache a pasta **Documentos da Empresa** em Downloads, selecione e confirme. O navegador vai pedir permissão: aceite. Você só faz isso uma vez.', acao: 'escolher' }],
             ok: (P) => {
               if (!P) return PEND;
               if (M.norm(P.nome) === ALVO) return OK;
-              if (window.MISSAO.fora(P)) return err(`você escolheu a pasta "${P.nome}", que fica por fora. Escolha a Documentos da Empresa, que está dentro dela`);
-              return err(`a pasta escolhida se chama "${P.nome}". O nome precisa ser Documentos da Empresa. Se você renomeou agora, escolha a pasta de novo`);
+              if (window.MISSAO.errada(P) === 'fora') return err(`você escolheu a pasta "${P.nome}", que fica por fora. Escolha a Documentos da Empresa, que está dentro dela`);
+              return err(window.MISSAO.errada(P) === 'renomear' ? `a pasta ainda se chama "${P.nome}". Renomeie para Documentos da Empresa e escolha de novo` : `você escolheu a pasta "${P.nome}". Escolha a Documentos da Empresa`);
             } },
         ],
       },
@@ -145,10 +146,11 @@
           ]],
         ],
         exs: [
-          { n: '5.10', nome: 'Fazer uma cópia de segurança', txt: ['Em Documentos da Empresa, crie a pasta "++Backup++".', 'Copie lista_clientes para ela. A original precisa continuar na pasta Clientes.'],
+          { n: '5.10', nome: 'Fazer uma cópia de segurança', txt: ['Em Documentos da Empresa, crie a pasta "++Backup++".', 'Abra a pasta Clientes, copie o arquivo **lista_clientes** e cole dentro de Backup. A original precisa continuar em Clientes.', 'Cuidado: não é a "lista_clientes - Copia" que o Renato deixou solta.'],
             ok: (P) => {
               if (!P || !noTopo(P, 'backup')) return PEND;
               const c = tem(P, 'clientes'), b = c.some((f) => f.onde[0] === 'backup'), o = c.some((f) => f.onde[0] === 'clientes');
+              if (!b && tem(P, 'copia').some((f) => f.onde[0] === 'backup')) return err('em Backup está a "lista_clientes - Copia", que é o arquivo repetido do Renato. Tire essa de lá e copie a lista_clientes que está na pasta Clientes');
               return b && o ? OK : b ? err('a cópia está em Backup, mas a original não está em Clientes. Copie de volta para Clientes') : err('falta a cópia de lista_clientes dentro da pasta Backup');
             } },
           { n: '5.11', nome: 'Excluir o que não serve', txt: ['Exclua só dois arquivos: teste e lista_clientes - Copia. Os outros precisam continuar na pasta.'],
@@ -157,7 +159,7 @@
               const s = [...tem(P, 'teste'), ...tem(P, 'copia')], f = PRECISA.filter((i) => !tem(P, i).length);
               if (f.length === PRECISA.length) return PEND;
               if (tem(P, 'teste').length && tem(P, 'copia').length) return PEND;
-              if (s.length) return err(`falta excluir ${lista(s.map((x) => M.semExt(x.nome)))}`);
+              if (s.length) return err(`falta excluir ${lista(s.map((x) => M.semExt(x.nome) + (x.dir.length ? ` (está na pasta ${x.dir[x.dir.length - 1]})` : '')))}`);
               return f.length ? err(`sumiu também ${lista(f.map((i) => NOME[i]))}. Abra a Lixeira, clique com o botão direito no arquivo e escolha Restaurar`) : OK;
             } },
           { n: '5.12', nome: 'Deixar um aviso para a equipe', txt: ['' + (LINUX ? 'Abra o editor de texto simples do computador' : 'Abra o Bloco de Notas (menu Iniciar, digite bloco de notas)') + ' e escreva o que tem em cada uma das pastas Clientes, Financeiro, Imagens e Recursos Humanos.', 'Na última linha, escreva "++Organizado por:++" e o seu nome.', 'Em Arquivo, Salvar como, salve com o nome "++leia-me++" dentro de Documentos da Empresa.'],
