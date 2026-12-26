@@ -14,16 +14,23 @@
   let ta; const aviso = (t, ms) => { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(ta); ta = setTimeout(() => e.classList.remove('show'), ms || 3500); };
 
   const st = (n) => S.res[n] || ['pend'];
-  const ESPERA = Object.fromEntries(EXS.map((e) => [e.n, e.espera]));
-  const stTxt = (r, n) => (r[0] === 'ok' ? '✅ Correto' : r[0] === 'err' ? '❌ Errado: ' + r[1] + '.' : '⏳ Pendente' + (!P && ESPERA[n] ? ': ' + ESPERA[n] + '.' : ''));
+  // "Pendente" sozinho não diz se falta fazer ou se o site não está olhando a pasta certa
+  const espera = (n) => {
+    const i = EXS.findIndex((e) => e.n === n), e = EXS[i];
+    if (e.campo) return '';
+    if (!P) return e.espera ? ': ' + e.espera + '.' : i > 1 ? ': o site ainda não está vendo a sua pasta. Escolha no aviso do alto da tela.' : '';
+    return i > 1 && MISSAO.errada(P) ? `: não dá para conferir, porque o site está olhando a pasta "${P.nome}". Veja o aviso no alto da tela.` : '';
+  };
+  const stTxt = (r, n) => (r[0] === 'ok' ? '✅ Correto' : r[0] === 'err' ? '❌ Errado: ' + r[1] + '.' : '⏳ Pendente' + (n ? espera(n) : ''));
   const feitos = (L) => L.filter((e) => st(e.n)[0] === 'ok').length;
 
   // ---------- correção ----------
   // Sem a pasta conectada (página recarregada, por exemplo), vale o resultado da última conferência.
   const avaliar = () => {
     const novos = [];
-    // Pasta de fora escolhida por engano: só 5.1 e 5.2 fazem sentido
-    EXS.forEach((e, i) => { if ((!P || (i > 1 && MISSAO.fora(P))) && !e.campo) return; const r = e.ok(P, S.resp); if (r[0] === 'ok' && st(e.n)[0] !== 'ok') novos.push(e.n); S.res[e.n] = r; });
+    // Com a pasta errada, o que já foi conferido fica como estava; só 5.1 e 5.2 dizem o que há de errado
+    const x = P && MISSAO.errada(P);
+    EXS.forEach((e, i) => { if (!e.campo && (!P || (x && (i > 1 || st(e.n)[0] === 'ok')))) return; const r = e.ok(P, S.resp); if (r[0] === 'ok' && st(e.n)[0] !== 'ok') novos.push(e.n); S.res[e.n] = r; });
     if (novos.length) aviso(feitos(EXS) === EXS.length ? '🎉 Missão completa! Todos os exercícios corretos.' : novos.length === 1 ? `✅ Exercício ${novos[0]} correto!` : `✅ Exercícios ${novos.join(', ')} corretos!`);
     salvar(); pintar();
   };
@@ -84,13 +91,16 @@
   const passos = () => {
     const b = $('ac-baixar'), e = $('ac-escolher');
     if (b) troca(b, `<a class="btn ${S.baixou ? '' : 'pri '}baixa" href="material/Arquivos-do-Renato.zip" download data-ac="baixou">${S.baixou ? '✓ Pacote baixado. Baixar de novo' : '⬇ Baixar Arquivos-do-Renato.zip'}</a>`);
-    if (e) troca(e, P ? `<b class="feito">✓ Pasta escolhida: ${esc(P.nome)}</b>` : `<button type="button" class="btn pri" data-ac="escolher">📁 Escolher a pasta</button>${ajuda()}`);
+    if (e) troca(e, P && !MISSAO.errada(P) ? `<b class="feito">✓ Pasta escolhida: ${esc(P.nome)}. Não precisa escolher de novo.</b>` : `<button type="button" class="btn pri" data-ac="escolher">📁 Escolher a pasta</button>${ajuda()}`);
   };
   const conexao = () => {
     const c = $('con'); passos(); c.hidden = !MISSAO.temas.some((t) => t.id === S.aba) || (estado === 'nada' && S.aba === 'a'); $('main').classList.toggle('com', !!P); $('arv').hidden = !P;
-    c.className = 'con' + (P ? ' on' : estado === 'perdeu' ? ' perdeu' : '');
+    const x = P && MISSAO.errada(P);
+    c.className = 'con' + (x ? ' perdeu' : P ? ' on' : estado === 'perdeu' ? ' perdeu' : '');
     const ver = '<button type="button" class="btn verarv" data-ac="arv">O que o site vê</button>';
-    troca(c, estado === 'vivo' ? `<div class="tx"><b>● Sua pasta: ${esc(P.nome)}</b><small>${MISSAO.fora(P) ? '⚠️ Esta é a pasta de fora. Clique em Trocar e escolha a Documentos da Empresa, que está dentro dela.' : `Conferindo sozinho enquanto você trabalha. Última vez às ${hora}.`}</small></div>${ver}<button type="button" class="btn" data-ac="escolher">Trocar</button>`
+    const motivo = { fora: 'A Documentos da Empresa está dentro dela. Escolha só a de dentro.', renomear: 'Os arquivos estão certos, mas falta renomear a pasta para Documentos da Empresa (exercício 5.2). Depois, escolha de novo.', outra: 'Escolha a Documentos da Empresa inteira, aquela que tem todas as outras pastas dentro.' };
+    troca(c, x ? `<div class="tx"><b>⚠️ O site está olhando a pasta errada: "${esc(P.nome)}"</b><small>${motivo[x]}</small></div>${ver}<button type="button" class="btn pri" data-ac="${estado === 'foto' ? 'retrato' : 'escolher'}">📁 Escolher a pasta certa</button>`
+      : estado === 'vivo' ? `<div class="tx"><b>● O site está vendo a sua pasta: ${esc(P.nome)}</b><small>Faça as tarefas nas pastas do computador, não aqui. A correção aparece sozinha. Última conferência às ${hora}.</small></div>${ver}<button type="button" class="lk" data-ac="escolher">Escolher outra pasta</button>`
       : estado === 'foto' ? `<div class="tx"><b>Sua pasta: ${esc(P.nome)}</b><small>Conferida às ${hora}. Mudou alguma coisa? Confira de novo.</small></div>${ver}<button type="button" class="btn pri" data-ac="retrato">Conferir de novo</button>`
       : `<div class="tx"><b>${estado === 'perdeu' ? 'Perdi a sua pasta de vista' : 'Sua pasta'}</b><small>${estado === 'perdeu' ? 'Ela foi renomeada, movida ou excluída. Escolha de novo.' : 'Para o site conferir, escolha a pasta Documentos da Empresa. Nada sai deste computador.'}</small>${ajuda()}</div><button type="button" class="btn pri" data-ac="escolher">📁 Escolher a pasta</button>`);
   };
@@ -111,7 +121,7 @@
     troca($('cheia'), `<div class="cap"><img src="../img/logo-wbarreto.svg" alt="WBarreto" height="42"><h1>${esc(MISSAO.titulo)}</h1>
 <p>Hoje é o seu primeiro dia como jovem aprendiz na Papelaria Girassol, uma empresa fictícia. A Célia, do administrativo, vai pedir para você organizar os arquivos que o Renato deixou. <b>Você faz tudo no computador de verdade</b>, e o site confere.</p>
 <label class="nome">Seu nome <input id="nome" value="${esc(S.nome)}" placeholder="Digite seu nome" maxlength="60" autocomplete="off"></label>
-<div class="g2"><section><h2>Como funciona</h2><ol><li>As abas embaixo são as etapas. Siga na ordem.</li><li>Na etapa 1 você traz os arquivos para o computador e mostra a pasta ao site.</li><li>Faça o que cada exercício pede no Explorador de Arquivos. A correção muda sozinha.</li><li>Deixe as duas janelas lado a lado: tecla Windows + seta para a esquerda numa, Windows + seta para a direita na outra.</li></ol></section>
+<div class="g2"><section><h2>Como funciona</h2><ol><li>As abas embaixo são as etapas. Siga na ordem.</li><li>Na etapa 1 você traz os arquivos para o computador e mostra a pasta ao site.</li><li>Você escolhe a pasta <b>uma vez só</b>. Depois, faça os exercícios nas pastas do computador, e a correção aparece aqui sozinha.</li><li>Deixe as duas janelas lado a lado: tecla Windows + seta para a esquerda numa, Windows + seta para a direita na outra.</li></ol></section>
 <section><h2>O que significa cada situação</h2><p><b>⏳ Pendente</b>: você ainda não fez.</p><p><b>✅ Correto</b>: exercício certo.</p><p><b>❌ Errado</b>: falta alguma coisa. A dica diz o quê.</p></section></div>
 <div class="priv"><b>🔒 Seus arquivos não saem deste computador.</b> O site só lê a pasta que você escolher, aqui mesmo no navegador, e não envia nem altera nada. Escolha só a pasta da missão, nunca uma pasta pessoal.</div>
 <button type="button" class="btn pri" data-ir="a">Começar ›</button></div>`);
