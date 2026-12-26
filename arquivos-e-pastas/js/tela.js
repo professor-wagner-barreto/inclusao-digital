@@ -3,6 +3,7 @@
   'use strict';
   const M = window.M, MISSAO = window.MISSAO, CHAVE = 'inclusao-digital-missao5', $ = (i) => document.getElementById(i);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const neg = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\+\+(.+?)\+\+/g, '<span class="dig">$1</span>').replace(/\[\[(.+?)\]\]/g, '<span class="pst">$1</span>');
   const EXS = MISSAO.temas.flatMap((t) => t.exs), ORDEM = ['ini', ...MISSAO.temas.map((t) => t.id), 'prog'];
   const S = { nome: '', aba: 'ini', res: {}, resp: {} };
   let raiz = null, P = null, estado = 'nada', hora = '', antes = null, lendo = false, prox = 0, sessao = 0, falhou = false;
@@ -19,7 +20,7 @@
     const i = EXS.findIndex((e) => e.n === n), e = EXS[i];
     if (e.campo) return '';
     if (!P) return e.espera ? ': ' + e.espera + '.' : i > 1 ? ': o site ainda não está vendo a sua pasta. Escolha no aviso do alto da tela.' : '';
-    return i > 1 && MISSAO.errada(P) ? `: não dá para conferir, porque o site está olhando a pasta "${P.nome}". Veja o aviso no alto da tela.` : '';
+    return i > 1 && MISSAO.errada(P) ? `: não dá para conferir, porque o site está olhando a pasta [[${P.nome}]]. Veja o aviso no alto da tela.` : '';
   };
   const stTxt = (r, n) => (r[0] === 'ok' ? '✅ Correto' : r[0] === 'err' ? '❌ Errado: ' + r[1] + '.' : '⏳ Pendente' + (n ? espera(n) : ''));
   const feitos = (L) => L.filter((e) => st(e.n)[0] === 'ok').length;
@@ -35,7 +36,7 @@
     salvar(); pintar();
   };
   const pintar = () => {
-    document.querySelectorAll('.sit[data-s]').forEach((e) => { const r = st(e.dataset.s), t = stTxt(r, e.dataset.s); if (e.textContent !== t) { e.className = 'sit ' + r[0]; e.textContent = t; } });
+    document.querySelectorAll('.sit[data-s]').forEach((e) => { const r = st(e.dataset.s), t = stTxt(r, e.dataset.s); e.className = 'sit ' + r[0]; troca(e, neg(t)); });
     document.querySelectorAll('.stab').forEach((b) => { const t = MISSAO.temas.find((x) => x.id === b.dataset.ir); if (t) b.classList.toggle('feito', feitos(t.exs) === t.exs.length); });
     $('placar').textContent = `${feitos(EXS)} de ${EXS.length} exercícios`;
     if (S.aba === 'prog') progresso();
@@ -91,18 +92,18 @@
   const passos = () => {
     const b = $('ac-baixar'), e = $('ac-escolher');
     if (b) troca(b, `<a class="btn ${S.baixou ? '' : 'pri '}baixa" href="material/Arquivos-do-Renato.zip" download data-ac="baixou">${S.baixou ? '✓ Pacote baixado. Baixar de novo' : '⬇ Baixar Arquivos-do-Renato.zip'}</a>`);
-    if (e) troca(e, P && !MISSAO.errada(P) ? `<b class="feito">✓ Pasta escolhida: ${esc(P.nome)}. Não precisa escolher de novo.</b>` : `<button type="button" class="btn pri" data-ac="escolher">📁 Escolher a pasta</button>${ajuda()}`);
+    if (e) troca(e, P && !MISSAO.errada(P) ? `<b class="feito">✓ Pasta escolhida: <span class="pst">${esc(P.nome)}</span> Não precisa escolher de novo.</b>` : `<button type="button" class="btn pri" data-ac="escolher">📁 Escolher a pasta</button>${ajuda()}`);
   };
   const conexao = () => {
     const c = $('con'); passos(); c.hidden = !MISSAO.temas.some((t) => t.id === S.aba) || (estado === 'nada' && S.aba === 'a'); $('main').classList.toggle('com', !!P); $('arv').hidden = !P;
     const x = P && MISSAO.errada(P);
     c.className = 'con' + (x ? ' perdeu' : P ? ' on' : estado === 'perdeu' ? ' perdeu' : '');
     const ver = '<button type="button" class="btn verarv" data-ac="arv">O que o site vê</button>';
-    const motivo = { fora: 'A Documentos da Empresa está dentro dela. Escolha só a de dentro.', renomear: 'Os arquivos estão certos, mas falta renomear a pasta para Documentos da Empresa (exercício 5.2). Depois, escolha de novo.', outra: 'Escolha a Documentos da Empresa inteira, aquela que tem todas as outras pastas dentro.' };
-    troca(c, x ? `<div class="tx"><b>⚠️ O site está olhando a pasta errada: "${esc(P.nome)}"</b><small>${motivo[x]}</small></div>${ver}<button type="button" class="btn pri" data-ac="${estado === 'foto' ? 'retrato' : 'escolher'}">📁 Escolher a pasta certa</button>`
-      : estado === 'vivo' ? `<div class="tx"><b>● O site está vendo a sua pasta: ${esc(P.nome)}</b><small>Faça as tarefas nas pastas do computador, não aqui. A correção aparece sozinha. Última conferência às ${hora}.</small></div>${ver}<button type="button" class="lk" data-ac="escolher">Escolher outra pasta</button>`
+    const motivo = { fora: 'A [[Documentos da Empresa]] está dentro dela. Escolha só a de dentro.', renomear: 'Os arquivos estão certos, mas falta renomear a pasta para "++Documentos da Empresa++" (exercício 5.2). Depois, escolha de novo.', outra: 'Escolha a [[Documentos da Empresa]] inteira, aquela que tem todas as outras pastas dentro.' };
+    troca(c, x ? `<div class="tx"><b>⚠️ O site está olhando a pasta errada:</b> <span class="pst">${esc(P.nome)}</span><small>${neg(motivo[x])}</small></div>${ver}<button type="button" class="btn pri" data-ac="${estado === 'foto' ? 'retrato' : 'escolher'}">📁 Escolher a pasta certa</button>`
+      : estado === 'vivo' ? `<div class="tx"><b>● O site está vendo a sua pasta:</b> <span class="pst">${esc(P.nome)}</span><small>Faça as tarefas nas pastas do computador, não aqui. A correção aparece sozinha. Última conferência às ${hora}.</small></div>${ver}<button type="button" class="lk" data-ac="escolher">Escolher outra pasta</button>`
       : estado === 'foto' ? `<div class="tx"><b>Sua pasta: ${esc(P.nome)}</b><small>Conferida às ${hora}. Mudou alguma coisa? Confira de novo.</small></div>${ver}<button type="button" class="btn pri" data-ac="retrato">Conferir de novo</button>`
-      : `<div class="tx"><b>${estado === 'perdeu' ? 'Perdi a sua pasta de vista' : 'Sua pasta'}</b><small>${estado === 'perdeu' ? 'Ela foi renomeada, movida ou excluída. Escolha de novo.' : 'Para o site conferir, escolha a pasta Documentos da Empresa. Nada sai deste computador.'}</small>${ajuda()}</div><button type="button" class="btn pri" data-ac="escolher">📁 Escolher a pasta</button>`);
+      : `<div class="tx"><b>${estado === 'perdeu' ? 'Perdi a sua pasta de vista' : 'Sua pasta'}</b><small>${estado === 'perdeu' ? 'Ela foi renomeada, movida ou excluída. Escolha de novo.' : 'Para o site conferir, escolha a pasta <span class="pst">Documentos da Empresa</span>. Nada sai deste computador.'}</small>${ajuda()}</div><button type="button" class="btn pri" data-ac="escolher">📁 Escolher a pasta</button>`);
   };
   const arvore = () => {
     const a = $('arv'); if (!P) { antes = null; a.innerHTML = ''; return; }
@@ -122,7 +123,7 @@
 <p>Hoje é o seu primeiro dia como jovem aprendiz na Papelaria Girassol, uma empresa fictícia. A Célia, do administrativo, vai pedir para você organizar os arquivos que o Renato deixou. <b>Você faz tudo no computador de verdade</b>, e o site confere.</p>
 <label class="nome">Seu nome <input id="nome" value="${esc(S.nome)}" placeholder="Digite seu nome" maxlength="60" autocomplete="off"></label>
 <div class="g2"><section><h2>Como funciona</h2><ol><li>As abas embaixo são as etapas. Siga na ordem.</li><li>Na etapa 1 você traz os arquivos para o computador e mostra a pasta ao site.</li><li>Você escolhe a pasta <b>uma vez só</b>. Depois, faça os exercícios nas pastas do computador, e a correção aparece aqui sozinha.</li><li>Deixe as duas janelas lado a lado: tecla Windows + seta para a esquerda numa, Windows + seta para a direita na outra.</li></ol></section>
-<section><h2>O que significa cada situação</h2><p><b>⏳ Pendente</b>: você ainda não fez.</p><p><b>✅ Correto</b>: exercício certo.</p><p><b>❌ Errado</b>: falta alguma coisa. A dica diz o quê.</p></section></div>
+<section><h2>O que significa cada situação</h2><p><b>⏳ Pendente</b>: você ainda não fez.</p><p><b>✅ Correto</b>: exercício certo.</p><p><b>❌ Errado</b>: falta alguma coisa. A dica diz o quê.</p><h2>Destaques no texto</h2><p><span class="pst">Clientes</span> é o nome de uma pasta.</p><p>"<span class="dig">Clientes</span>" é o que você deve digitar, sem as aspas.</p></section></div>
 <div class="priv"><b>🔒 Seus arquivos não saem deste computador.</b> O site só lê a pasta que você escolher, aqui mesmo no navegador, e não envia nem altera nada. Escolha só a pasta da missão, nunca uma pasta pessoal.</div>
 <button type="button" class="btn pri" data-ir="a">Começar ›</button></div>`);
     $('nome').oninput = (e) => { S.nome = e.target.value; salvar(); };
@@ -130,16 +131,15 @@
   const progresso = () => {
     const c = feitos(EXS), q = Math.round((c / EXS.length) * 100), y = $('cheia').scrollTop;
     troca($('cheia'), `<div class="cap"><h1>Progresso · Missão 5</h1><p><b>Aluno:</b> ${esc(S.nome || '(escreva seu nome na aba Início)')}</p><div class="pg"><b class="big">${c}</b> de ${EXS.length} exercícios <b class="big">${q}%</b><div class="bar"><i style="width:${q}%"></i></div></div>
-<table class="prog"><thead><tr><th>Nº</th><th>Exercício</th><th class="tm">Etapa</th><th>Situação</th></tr></thead><tbody>${MISSAO.temas.flatMap((t) => t.exs.map((e) => `<tr data-ir="${t.id}" data-ex="${e.n}"><td>${e.n}</td><td><button type="button">${esc(e.nome)}</button></td><td class="tm">${esc(t.nome)}</td><td class="${st(e.n)[0]}">${esc(stTxt(st(e.n)))}</td></tr>`)).join('')}</tbody></table>
+<table class="prog"><thead><tr><th>Nº</th><th>Exercício</th><th class="tm">Etapa</th><th>Situação</th></tr></thead><tbody>${MISSAO.temas.flatMap((t) => t.exs.map((e) => `<tr data-ir="${t.id}" data-ex="${e.n}"><td>${e.n}</td><td><button type="button">${esc(e.nome)}</button></td><td class="tm">${esc(t.nome)}</td><td class="${st(e.n)[0]}">${neg(stTxt(st(e.n)))}</td></tr>`)).join('')}</tbody></table>
 <p class="muted">Clique numa linha para voltar ao exercício.</p><div class="recomeco"><button type="button" class="btn" data-ac="recomecar">↺ Recomeçar esta missão do zero</button><span class="muted">O progresso fica salvo só neste navegador, neste computador.</span></div></div>`);
     $('cheia').scrollTop = y;
   };
-  const neg = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\+\+(.+?)\+\+/g, '<span class="dig">$1</span>');
   const painel = (t) => {
     const i = ORDEM.indexOf(t.id);
     $('painel').innerHTML = `<h1>${esc(t.titulo)}</h1><p class="tempo">${esc(t.tempo)}</p><div class="rec"><span class="av" aria-hidden="true">C</span><div class="bal"><b>Célia, do administrativo</b><p>${esc(t.recado)}</p></div></div>`
-      + t.conceitos.map(([n, l]) => `<section class="conc"><h2>CONCEITO · ${esc(n)}</h2>${l.map((x) => `<p>${esc(x)}</p>`).join('')}</section>`).join('')
-      + t.exs.map((e) => `<section class="ex" id="ex-${e.n}"><h2>► EXERCÍCIO ${e.n} · ${esc(e.nome)}</h2>${e.passos ? `<ol class="passos">${e.passos.map((x) => `<li>${neg(x.t || x)}${x.acao ? `<div id="ac-${x.acao}"></div>` : ''}</li>`).join('')}</ol>` : e.txt.map((x) => `<p>${neg(x)}</p>`).join('')}${e.campo ? `<div class="resp"><label>${esc(e.campo)}<input data-r="${e.n}" value="${esc(S.resp[e.n] || '')}" placeholder="${esc(e.ex)}" maxlength="60" autocomplete="off" spellcheck="false"></label><button type="button" class="btn">Conferir</button></div>` : ''}<div class="sit ${st(e.n)[0]}" data-s="${e.n}">${esc(stTxt(st(e.n), e.n))}</div></section>`).join('')
+      + t.conceitos.map(([n, l]) => `<section class="conc"><h2>CONCEITO · ${esc(n)}</h2>${l.map((x) => `<p>${neg(x)}</p>`).join('')}</section>`).join('')
+      + t.exs.map((e) => `<section class="ex" id="ex-${e.n}"><h2>► EXERCÍCIO ${e.n} · ${esc(e.nome)}</h2>${e.passos ? `<ol class="passos">${e.passos.map((x) => `<li>${neg(x.t || x)}${x.acao ? `<div id="ac-${x.acao}"></div>` : ''}</li>`).join('')}</ol>` : e.txt.map((x) => `<p>${neg(x)}</p>`).join('')}${e.campo ? `<div class="resp"><label>${esc(e.campo)}<input data-r="${e.n}" value="${esc(S.resp[e.n] || '')}" placeholder="${esc(e.ex)}" maxlength="60" autocomplete="off" spellcheck="false"></label><button type="button" class="btn">Conferir</button></div>` : ''}<div class="sit ${st(e.n)[0]}" data-s="${e.n}">${neg(stTxt(st(e.n), e.n))}</div></section>`).join('')
       + `<div class="nave"><button type="button" class="btn" data-ir="${ORDEM[i - 1]}">‹ Anterior</button><button type="button" class="btn pri" data-ir="${ORDEM[i + 1]}">Próximo ›</button></div>`;
     $('painel').querySelectorAll('[data-r]').forEach((c) => { const v = () => { S.resp[c.dataset.r] = c.value; avaliar(); }; c.onchange = v; c.onkeydown = (e) => { if (e.key === 'Enter') v(); }; });
   };
