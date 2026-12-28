@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-curso="digital" data-sem-tema>
 <head>
 <meta charset="utf-8">
 <!-- connect-src 'none': o navegador impede a página de enviar qualquer dado do aluno pela rede -->
@@ -9,7 +9,9 @@
 <title>Missão 5: arquivos e pastas · WBarreto</title>
 <meta name="description" content="Missão prática de arquivos e pastas: o aluno organiza no computador e o site confere.">
 <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/app.css?v=5">
+<link rel="stylesheet" href="/padrao/base.css?v=1">
+<link rel="stylesheet" href="css/app.css?v=6">
+<script src="/padrao/padrao.js?v=1"></script>
 </head>
 <body>
 <div id="app">
@@ -18,6 +20,8 @@
     <span class="appname">Inclusão Digital</span>
     <span class="proto">Protótipo</span>
     <span class="grow"></span>
+    <button type="button" class="anda" data-ir="prog" title="Ver o progresso da missão"><span class="trilho"><i id="andabar"></i></span><span id="andatx"></span></button>
+    <div class="wb-ajustes" data-ajustes></div>
     <a class="topbtn" href="https://professor-wagner-barreto.github.io/">← Página inicial</a>
   </header>
   <div class="con" id="con" hidden></div>
@@ -35,9 +39,9 @@
 <input type="file" id="retrato" webkitdirectory multiple hidden>
 <div id="toast" role="status"></div>
 <noscript><p style="padding:20px">Esta atividade precisa de JavaScript ativado.</p></noscript>
-<script src="js/arquivos.js?v=5"></script>
-<script src="js/pasta.js?v=5"></script>
-<script src="js/missao.js?v=5"></script>
-<script src="js/tela.js?v=5"></script>
+<script src="js/arquivos.js?v=6"></script>
+<script src="js/pasta.js?v=6"></script>
+<script src="js/missao.js?v=6"></script>
+<script src="js/tela.js?v=6"></script>
 </body>
 </html>

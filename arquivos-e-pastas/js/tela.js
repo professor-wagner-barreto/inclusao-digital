@@ -39,6 +39,10 @@
     document.querySelectorAll('.sit[data-s]').forEach((e) => { const r = st(e.dataset.s), t = stTxt(r, e.dataset.s); e.className = 'sit ' + r[0]; troca(e, neg(t)); });
     document.querySelectorAll('.stab').forEach((b) => { const t = MISSAO.temas.find((x) => x.id === b.dataset.ir); if (t) b.classList.toggle('feito', feitos(t.exs) === t.exs.length); });
     $('placar').textContent = `${feitos(EXS)} de ${EXS.length} exercícios`;
+    const ok = feitos(EXS), n = EXS.length, t = MISSAO.temas.find((x) => x.id === S.aba);
+    $('andatx').textContent = ok === n ? 'Missão completa' : `${ok} de ${n}`; $('andabar').style.width = (ok / n) * 100 + '%';
+    // resumo lido pela página do curso
+    try { const a = JSON.parse(localStorage.getItem('wb-andamento') || '{}'), v = a['digital-5'], onde = t ? t.nome : S.aba === 'prog' ? 'Progresso' : 'Início'; if (!v || v.ok !== ok || v.onde !== onde) { a['digital-5'] = { ok, n, onde, em: Date.now() }; localStorage.setItem('wb-andamento', JSON.stringify(a)); } } catch (e) { /* idem */ }
     if (S.aba === 'prog') progresso();
   };
 
