@@ -52,7 +52,7 @@
         exs: [
           { n: '5.1', nome: 'Baixar e extrair os arquivos', espera: 'o site confere depois que você escolher a pasta, no exercício 5.2', passos: [
             { t: 'Baixe o pacote. Ele vai para a pasta [[Downloads]] do computador.', acao: 'baixar' },
-            LINUX ? 'Abra o gerenciador de arquivos do computador e entre em [[Downloads]].' : 'Abra o Explorador de Arquivos: segure a tecla **Windows** e aperte **E**. Entre em [[Downloads]].',
+            LINUX ? 'Abra o gerenciador de arquivos do computador e entre em [[Downloads]].' : 'Abra o Explorador de Arquivos: segure a tecla **Windows** e aperte **E**. Na lista à esquerda, clique em [[Downloads]]. Se a tecla não funcionar, clique no botão **Iniciar**, depois no ícone de folha (Documentos), e a mesma janela abre.',
             LINUX ? 'Clique com o botão direito no pacote **Arquivos-do-Renato** e escolha **Extrair aqui**.' : 'Clique com o botão direito no pacote **Arquivos-do-Renato** e escolha **Extrair Tudo**. Na janela que abrir, clique em **Extrair**.',
             'Vai aparecer uma pasta nova, também chamada [[Arquivos-do-Renato]], com 14 arquivos dentro. Se você está vendo os 14 arquivos, deu certo.'],
             ok: (P) => {
@@ -65,7 +65,7 @@
           { n: '5.2', nome: 'Renomear a pasta e mostrar ao site', passos: [
             'Volte para [[Downloads]]. Clique com o **botão direito** na pasta nova e escolha **Renomear**. É na pasta, não no pacote .zip.',
             'Apague o nome antigo, digite "++Documentos da Empresa++" e tecle **Enter**.',
-            { t: 'Agora mostre a pasta ao site. Clique no botão, ache a pasta [[Documentos da Empresa]] em [[Downloads]], selecione e confirme. O navegador vai pedir permissão: aceite. Você só faz isso uma vez.', acao: 'escolher' }],
+            { t: 'Agora mostre a pasta ao site. Clique no botão, ache a pasta [[Documentos da Empresa]] em [[Downloads]], selecione e confirme. Atenção: não é a pasta Documentos do computador. O navegador vai pedir permissão: aceite. Você só faz isso uma vez.', acao: 'escolher' }],
             ok: (P) => {
               if (!P) return PEND;
               if (M.norm(P.nome) === ALVO) return OK;
@@ -79,7 +79,7 @@
         recado: 'Aqui na empresa cada setor tem a sua pasta. Assim, quem entrar no lugar de alguém acha tudo sem precisar perguntar.',
         conceitos: [
           ['Criar e mover', [
-            'Pasta nova: Ctrl + Shift + N, ou botão direito num espaço vazio, Novo, Pasta.',
+            'Pasta nova: Ctrl + Shift + N, ou botão direito num espaço vazio, **Novo**, **Pasta**.',
             'Mover: selecione, Ctrl + X (recortar), abra a pasta de destino e Ctrl + V (colar). O arquivo sai de um lugar e vai para o outro.',
             'Vários de uma vez: segure Ctrl e clique em cada arquivo.',
             'Errou? Ctrl + Z desfaz a última ação, também com arquivos.',
@@ -95,7 +95,7 @@
               if (f.length === PASTAS.length && !P.dirs.length) return PEND;
               return err(`${f.length === 1 ? 'falta a pasta' : 'faltam as pastas'} ${lista(f.map((n) => `[[${n}]]`))}${P.vivo || P.completo ? '' : '. Neste modo, pasta vazia não aparece: coloque os arquivos nela e confira de novo'}`);
             } },
-          { n: '5.4', nome: 'Guardar as imagens', txt: ['Mova os três arquivos que começam com "imagem" para a pasta [[Imagens]]. Selecione os três com Ctrl e mova de uma vez.'],
+          { n: '5.4', nome: 'Guardar as imagens', txt: ['Mova os três arquivos que começam com "imagem" para a pasta [[Imagens]]. Selecione os três com Ctrl e mova de uma vez.', 'Atenção: é a [[Imagens]] que você criou dentro de [[Documentos da Empresa]]. O computador já tem outra pasta com esse nome, na lista à esquerda. Não use aquela.'],
             ok: (P) => (P && avaliaMover(P, { fachada: ['imagens'], estoque: ['imagens'], balcao: ['imagens'] }, 'na pasta [[Imagens]]')) || PEND },
           { n: '5.5', nome: 'Clientes e Recursos Humanos', txt: ['Mova **lista_clientes** e **pedido_padaria** para a pasta [[Clientes]].', 'Mova **escala_de_folgas** e **folha_de_ponto** para a pasta [[Recursos Humanos]].', 'Existe também uma **lista_clientes - Copia**. Deixe onde está, ela é assunto para depois.'],
             ok: (P) => (P && avaliaMover(P, { clientes: ['clientes'], pedido: ['clientes'], escala: ['recursos humanos'], ponto: ['recursos humanos'] }, 'na pasta certa')) || PEND },
@@ -163,17 +163,24 @@
               if (s.length) return err(`falta excluir ${lista(s.map((x) => M.semExt(x.nome) + (x.dir.length ? ` (está na pasta [[${x.dir[x.dir.length - 1]}]])` : '')))}`);
               return f.length ? err(`sumiu também ${lista(f.map((i) => NOME[i]))}. Abra a Lixeira, clique com o botão direito no arquivo e escolha Restaurar`) : OK;
             } },
-          { n: '5.12', nome: 'Deixar um aviso para a equipe', txt: ['' + (LINUX ? 'Abra o editor de texto simples do computador' : 'Abra o Bloco de Notas (menu Iniciar, digite bloco de notas)') + ' e escreva o que tem em cada uma das pastas [[Clientes]], [[Financeiro]], [[Imagens]] e [[Recursos Humanos]].', 'Na última linha, escreva "++Organizado por:++" e o seu nome.', 'Em Arquivo, Salvar como, salve com o nome "++leia-me++" dentro de [[Documentos da Empresa]].'],
+          { n: '5.12', nome: 'Deixar um aviso para a equipe', passos: [
+            ...(LINUX ? ['Abra o editor de texto simples do computador.'] : [
+              'Abra [[Documentos da Empresa]]. Clique com o **botão direito** num espaço vazio, vá em **Novo** e escolha **Documento de Texto**. Em alguns computadores aparece em inglês: **Text Document**.',
+              'Digite o nome "++leia-me++" e tecle **Enter**. Se o nome terminar em .txt, deixe o .txt no fim.',
+              'Abra o arquivo com dois cliques.']),
+            'Escreva o que tem em cada uma das pastas [[Clientes]], [[Financeiro]], [[Imagens]] e [[Recursos Humanos]].',
+            'Na última linha, escreva "++Organizado por:++" e o seu nome.',
+            LINUX ? 'Salve com o nome "++leia-me++" dentro de [[Documentos da Empresa]].' : 'Clique em **Arquivo** e em **Salvar**. O site só vê o que foi salvo.'],
             ok: (P) => {
               const v = P && tem(P, 'leiame'); if (!v || !v.length) return PEND;
-              const f = v.find((x) => x.txt != null); if (!f) return v.some((x) => x.erro) ? PEND : err('salve pelo Bloco de Notas, para o arquivo ser do tipo texto (.txt)');
+              const f = v.find((x) => x.txt != null); if (!f) return v.some((x) => x.erro) ? PEND : err('o leia-me precisa ser um arquivo de texto simples (.txt). Apague esse e crie outro seguindo o passo 1');
               if (f.dir.length) return err('o leia-me precisa ficar solto em [[Documentos da Empresa]], fora das outras pastas');
               const t = M.norm(f.txt), p = PASTAS.filter((n) => !t.includes(M.norm(n)));
               if (!t) return err('o arquivo está vazio. Escreva o texto e salve de novo (Ctrl + S)');
               if (p.length) return err(`o texto ainda não fala de ${lista(p.map((n) => `[[${n}]]`))}`);
               return /organizad[oa] por\s*:?\s*[a-z]{2,}/.test(t) ? OK : err('falta a última linha: Organizado por: e o seu nome');
             } },
-          { n: '5.13', nome: 'Compactar as imagens', txt: ['Clique com o botão direito na pasta [[Imagens]] e crie o pacote. ' + (LINUX ? 'Escolha Comprimir e o formato .zip.' : 'No Windows 11: Compactar para, Arquivo ZIP. Nos mais antigos: Enviar para, Pasta compactada.'), 'O pacote deve se chamar "++Imagens++" e ficar em [[Documentos da Empresa]], ao lado das outras pastas.'],
+          { n: '5.13', nome: 'Compactar as imagens', txt: ['Clique com o botão direito na pasta [[Imagens]] e crie o pacote. ' + (LINUX ? 'Escolha Comprimir e o formato .zip.' : 'Escolha **Enviar para** e **Pasta compactada**. No Windows 11, o caminho é Compactar para, Arquivo ZIP.'), 'O pacote deve se chamar "++Imagens++" e ficar em [[Documentos da Empresa]], ao lado das outras pastas.'],
             ok: (P) => {
               const z = P && P.files.filter((f) => f.ext === 'zip' && !f.n.startsWith('arquivos do renato')); if (!z || !z.length) return PEND;
               const f = z.find((x) => x.n === 'imagens'); if (!f) return err(`o pacote se chama "${M.semExt(z[0].nome)}". Renomeie para "++Imagens++"`);
