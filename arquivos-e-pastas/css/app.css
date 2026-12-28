@@ -56,6 +56,7 @@ button { font-family: inherit; color: inherit; }
 .cap { max-width: 980px; margin: 0 auto; padding: 24px 24px 40px; font-size: 1.0625rem; line-height: 1.5; } .cap h1 { font-size: 1.7rem; line-height: 1.25; color: #1F4E79; margin: 16px 0 10px; } .cap h2 { font-size: 1.15rem; margin: 18px 0 8px; } .cap p { margin: 0 0 8px; } .cap ol { margin: 0; padding-left: 20px; } .cap li { margin-bottom: 4px; }
 .nome { display: block; margin: 14px 0; } .nome input { margin-left: 8px; font: 1rem var(--font); padding: 7px 10px; width: 300px; max-width: 100%; background: #FFF2CC; border: 2px solid #BF8F00; border-radius: 4px; }
 .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 8px 40px; margin-top: 10px; }
+.sair { background: #fff8e1; border: 1px solid #ead9a0; border-radius: 8px; padding: 12px 16px; margin: 0 0 18px; }
 .priv { background: #e9f6ec; border: 1px solid #bfe0c6; border-radius: 8px; padding: 12px 16px; margin: 18px 0; }
 .muted { color: var(--muted); font-size: .92rem; }
 .pg { margin: 12px 0 18px; font-size: 16px; } .pg .big { font-size: 26px; color: #2e7d32; margin-right: 4px; } .pg .big:nth-of-type(2) { margin-left: 22px; } .bar { height: 12px; background: #dfe5ec; border-radius: 6px; overflow: hidden; margin-top: 6px; max-width: 480px; } .bar i { display: block; height: 100%; background: #43a047; }
