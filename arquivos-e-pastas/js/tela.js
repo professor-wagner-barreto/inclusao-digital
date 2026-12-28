@@ -129,6 +129,7 @@
 <div class="g2"><section><h2>Como funciona</h2><ol><li>As abas embaixo são as etapas. Siga na ordem.</li><li>Na etapa 1 você traz os arquivos para o computador e mostra a pasta ao site.</li><li>Você escolhe a pasta <b>uma vez só</b>. Depois, faça os exercícios nas pastas do computador, e a correção aparece aqui sozinha.</li><li>Deixe as duas janelas lado a lado: tecla Windows + seta para a esquerda numa, Windows + seta para a direita na outra.</li></ol></section>
 <section><h2>O que significa cada situação</h2><p><b>⏳ Pendente</b>: você ainda não fez.</p><p><b>✅ Correto</b>: exercício certo.</p><p><b>❌ Errado</b>: falta alguma coisa. A dica diz o quê.</p><h2>Destaques no texto</h2><p><span class="pst">Clientes</span> é o nome de uma pasta.</p><p>"<span class="dig">Clientes</span>" é o que você deve digitar, sem as aspas.</p></section></div>
 <div class="priv"><b>🔒 Seus arquivos não saem deste computador.</b> O site só lê a pasta que você escolher, aqui mesmo no navegador, e não envia nem altera nada. Escolha só a pasta da missão, nunca uma pasta pessoal.</div>
+<div class="sair"><b>⏰ Termine a missão antes de sair do computador.</b> Em laboratório, os arquivos baixados costumam ser apagados quando você sai da conta. Se isso acontecer, é preciso baixar o pacote e organizar de novo.</div>
 <button type="button" class="btn pri" data-ir="a">Começar ›</button></div>`);
     $('nome').oninput = (e) => { S.nome = e.target.value; salvar(); };
   };
