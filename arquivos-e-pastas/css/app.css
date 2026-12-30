@@ -37,10 +37,10 @@ button { font-family: inherit; color: inherit; }
 .passos .btn { margin: 8px 0 2px; } .passos .feito { color: #14602b; } .ajuda { margin-top: 6px; font-size: .95rem; color: #7a4b00; } .ajuda .lk { font-size: inherit; padding: 0; }
 .painel h1 { font-size: 1.4rem; line-height: 1.25; margin: 0 0 4px; color: #1F4E79; } .painel .tempo { margin: 0 0 12px; font-style: italic; color: var(--muted); font-size: .92rem; }
 .painel h2 { font-size: 1rem; margin: 0; } .painel p { margin: 0 0 7px; }
-.rec { display: flex; align-items: flex-start; gap: 22px; margin: 4px 0 18px; } .rec .av { flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: #1f6f4a; color: #fff; font-weight: 700; font-size: 24px; }
+.rec { display: flex; align-items: flex-start; gap: 22px; margin: 4px 0 18px; } .rec .av { flex: none; width: 76px; height: 76px; border-radius: 50%; }
 /* balão de fala, com a ponta virada para quem fala */
 .rec .bal { position: relative; background: #eefaf2; border: 2px solid #1f6f4a; border-radius: 18px; padding: 12px 18px; box-shadow: 0 3px 10px rgba(31,111,74,.16); } .rec b { display: block; font-size: .95rem; color: #1f6f4a; } .rec p { margin: 0; }
-.rec .bal::before, .rec .bal::after { content: ""; position: absolute; top: 14px; border: solid transparent; border-left-width: 0; } .rec .bal::before { left: -18px; border-width: 13px 18px 13px 0; border-right-color: #1f6f4a; } .rec .bal::after { left: -13px; top: 17px; border-width: 10px 14px 10px 0; border-right-color: #eefaf2; }
+.rec .bal::before, .rec .bal::after { content: ""; position: absolute; top: 24px; border: solid transparent; border-left-width: 0; } .rec .bal::before { left: -18px; border-width: 13px 18px 13px 0; border-right-color: #1f6f4a; } .rec .bal::after { left: -13px; top: 27px; border-width: 10px 14px 10px 0; border-right-color: #eefaf2; }
 .conc { background: #DDEBF7; padding: 14px 16px 7px; margin-bottom: 10px; border-radius: 8px; } .conc h2 { color: #1F4E79; margin-bottom: 6px; }
 .ex { background: #fff; border: 1px solid #c9d6e6; border-radius: 8px; margin-top: 18px; overflow: hidden; scroll-margin-top: 10px; } .ex h2 { background: #1F4E79; color: #fff; padding: 9px 16px; margin-bottom: 10px; } .ex p { padding: 0 16px; }
 .sit { font-weight: 700; padding: 10px 16px; line-height: 1.6; border-top: 1px solid #e4eaf1; background: #fafafa; overflow-wrap: anywhere; } .sit.ok { background: #e3f4e6; color: #14602b; } .sit.err { background: #fdeceb; color: #9c1c14; }
@@ -81,3 +81,4 @@ button { font-family: inherit; color: inherit; }
 }
 @media (max-width: 820px) { .top .proto, .top .anda .trilho { display: none; } }
 @media (max-width: 620px) { .top { gap: 6px; padding: 0 8px; } .top .brand { flex: none; width: 26px; overflow: hidden; } .top .brand img { max-width: none; } .top .appname, .top .proto { display: none; } .status .contato { display: none; } .prog .tm { display: none; } }
+@media (max-width: 620px) { .rec { gap: 18px; } .rec .av { width: 56px; height: 56px; } .rec .bal { padding: 10px 14px; } .rec .bal::before { top: 14px; } .rec .bal::after { top: 17px; } }
