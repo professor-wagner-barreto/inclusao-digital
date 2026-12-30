@@ -124,7 +124,7 @@
   // ---------- telas ----------
   const inicio = () => {
     troca($('cheia'), `<div class="cap"><img src="../img/logo-wbarreto.svg" alt="WBarreto" height="42"><h1>${esc(MISSAO.titulo)}</h1>
-<p>Hoje é o seu primeiro dia como jovem aprendiz na Papelaria Girassol, uma empresa fictícia. A Célia, do administrativo, vai pedir para você organizar os arquivos que o Renato deixou. <b>Você faz tudo no computador de verdade</b>, e o site confere.</p>
+<p>Na Papelaria Girassol, uma empresa fictícia, a Célia, do administrativo, vai pedir para você organizar os arquivos que o Renato deixou. <b>Você faz tudo no computador de verdade</b>, e o site confere.</p>
 <label class="nome">Seu nome <input id="nome" value="${esc(S.nome)}" placeholder="Digite seu nome" maxlength="60" autocomplete="off"></label>
 <div class="g2"><section><h2>Como funciona</h2><ol><li>As abas embaixo são as etapas. Siga na ordem.</li><li>Na etapa 1 você traz os arquivos para o computador e mostra a pasta ao site.</li><li>Você escolhe a pasta <b>uma vez só</b>. Depois, faça os exercícios nas pastas do computador, e a correção aparece aqui sozinha.</li><li>Deixe as duas janelas lado a lado: tecla Windows + seta para a esquerda numa, Windows + seta para a direita na outra.</li></ol></section>
 <section><h2>O que significa cada situação</h2><p><b>⏳ Pendente</b>: você ainda não fez.</p><p><b>✅ Correto</b>: exercício certo.</p><p><b>❌ Errado</b>: falta alguma coisa. A dica diz o quê.</p><h2>Destaques no texto</h2><p><span class="pst">Clientes</span> é o nome de uma pasta.</p><p>"<span class="dig">Clientes</span>" é o que você deve digitar, sem as aspas.</p></section></div>
