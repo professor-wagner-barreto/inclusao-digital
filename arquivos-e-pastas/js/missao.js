@@ -8,6 +8,8 @@
   const LINUX = /Linux/.test(navigator.platform) && !/Android/.test(navigator.userAgent);
   const ALVO = 'documentos da empresa';
   const NOME = {}; window.ARQUIVOS.forEach((a) => { NOME[a.id] = M.semExt(a.nome); });
+  // Os anos vêm dos nomes dos arquivos: na virada, basta gerar o pacote de novo
+  const [ANO1, ANO2] = ['energia', 'internet'].map((i) => NOME[i].match(/20\d\d/)[0]);
   const PRECISA = Object.keys(NOME).filter((i) => i !== 'teste');
   const PASTAS = ['Clientes', 'Financeiro', 'Imagens', 'Recursos Humanos'];
   const lista = (v) => (v.length < 2 ? v.join('') : v.slice(0, -1).join(', ') + ' e ' + v[v.length - 1]);
@@ -32,6 +34,20 @@
     if (r.falta.length) return err(`falta colocar ${lista(r.falta.map((i) => NOME[i]))} ${rotulo}`);
     if (r.sobra.length) return err(`sobrou outra cópia de ${lista(r.sobra.map((i) => NOME[i]))} fora do lugar. Era para mover, não copiar: apague a que sobrou`);
     return OK;
+  };
+
+  // Quantidades que o aluno escreveu para uma pasta. Vale a linha que começa com o nome dela; sem essa, qualquer linha que a cite.
+  const NUM = ['zero', 'um', 'dois', 'tres', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez'];
+  const contados = (txt, pasta) => {
+    const L = txt.split(/\r\n?|\n/).map(M.norm).filter((l) => l.includes(pasta)), ini = L.filter((l) => l.replace(/^(\W+|a |na |em |pasta )+/, '').startsWith(pasta));
+    const ler = (l) => {
+      // várias pastas na mesma linha: só o trecho até a próxima pasta
+      let s = l; if (PASTAS.filter((n) => l.includes(M.norm(n))).length > 1) { s = l.slice(l.indexOf(pasta) + pasta.length); PASTAS.forEach((n) => { const k = s.indexOf(M.norm(n)); if (k >= 0) s = s.slice(0, k); }); }
+      s = s.replace(/\buma\b/g, 'um').replace(/\bduas\b/g, 'dois');
+      const v = (x) => (/^\d/.test(x) ? +x : NUM.indexOf(x)), arq = [...s.matchAll(new RegExp(`\\b(\\d+|${NUM.join('|')})\\s+(?:arquivos?|documentos?|itens|imagens|fotos)\\b`, 'g'))].map((m) => v(m[1]));
+      return arq.length ? arq : [...s.matchAll(/\b\d+\b/g)].map((m) => +m[0]).filter((n) => n < 1900);
+    };
+    return (ini.some((l) => ler(l).length) ? ini : L).flatMap(ler);
   };
 
   window.MISSAO = {
@@ -99,14 +115,14 @@
             ok: (P) => (P && avaliaMover(P, { fachada: ['imagens'], estoque: ['imagens'], balcao: ['imagens'] }, 'na pasta [[Imagens]]')) || PEND },
           { n: '5.5', nome: 'Clientes e Recursos Humanos', txt: ['Mova **lista_clientes** e **pedido_padaria** para a pasta [[Clientes]].', 'Mova **escala_de_folgas** e **folha_de_ponto** para a pasta [[Recursos Humanos]].', 'Existe também uma **lista_clientes - Copia**. Deixe onde está, ela é assunto para depois.'],
             ok: (P) => (P && avaliaMover(P, { clientes: ['clientes'], pedido: ['clientes'], escala: ['recursos humanos'], ponto: ['recursos humanos'] }, 'na pasta certa')) || PEND },
-          { n: '5.6', nome: 'Financeiro separado por ano', txt: ['Dentro da pasta [[Financeiro]], crie duas pastas: "++2025++" e "++2026++".', 'Mova cada boleto e cada nota fiscal para a pasta do seu ano, [[2025]] ou [[2026]]. O ano está no nome do arquivo.'],
+          { n: '5.6', nome: 'Financeiro separado por ano', txt: ['Dentro da pasta [[Financeiro]], crie duas pastas: "++' + ANO1 + '++" e "++' + ANO2 + '++".', 'Mova cada boleto e cada nota fiscal para a pasta do seu ano, [[' + ANO1 + ']] ou [[' + ANO2 + ']]. O ano está no nome do arquivo.'],
             ok: (P) => {
               if (!P) return PEND;
-              const D = { energia: ['financeiro', '2025'], papel: ['financeiro', '2025'], internet: ['financeiro', '2026'], limpeza: ['financeiro', '2026'] };
+              const D = { energia: ['financeiro', ANO1], papel: ['financeiro', ANO1], internet: ['financeiro', ANO2], limpeza: ['financeiro', ANO2] };
               const troca = Object.keys(D).filter((i) => tem(P, i).some((f) => f.onde[0] === 'financeiro' && /^20\d\d$/.test(f.onde[1] || '') && f.onde[1] !== D[i][1]));
               if (troca.length) return err(`${lista(troca.map((i) => NOME[i]))} está na pasta do ano errado. Olhe o ano no nome do arquivo`);
               const r = avaliaMover(P, D, 'na pasta do ano, dentro de [[Financeiro]]'); if (r) return r;
-              return Object.keys(D).some((i) => tem(P, i).some((f) => f.onde[0] === 'financeiro')) ? err('os arquivos chegaram em [[Financeiro]]. Agora separe nas pastas [[2025]] e [[2026]], dentro dela') : PEND;
+              return Object.keys(D).some((i) => tem(P, i).some((f) => f.onde[0] === 'financeiro')) ? err(`os arquivos chegaram em [[Financeiro]]. Agora separe nas pastas [[${ANO1}]] e [[${ANO2}]], dentro dela`) : PEND;
             } },
         ],
       },
@@ -166,21 +182,26 @@
           { n: '5.12', nome: 'Deixar um aviso para a equipe', passos: [
             ...(LINUX ? ['Abra o editor de texto simples do computador.'] : [
               'Abra [[Documentos da Empresa]]. Clique com o **botão direito** num espaço vazio, vá em **Novo** e escolha **Documento de Texto**. Em alguns computadores aparece em inglês: **Text Document**.',
-              'Digite o nome "++leia-me++" e tecle **Enter**. Se o nome terminar em .txt, deixe o .txt no fim.',
-              'Abra o arquivo com dois cliques.']),
-            'Escreva o que tem em cada uma das pastas [[Clientes]], [[Financeiro]], [[Imagens]] e [[Recursos Humanos]].',
+              'Aparece um arquivo novo, esperando um nome. Dê a ele o nome "++leia-me++" e tecle **Enter**. Se o nome terminar em .txt, deixe o .txt no fim.',
+              'O arquivo já tem nome, mas está vazio. Abra o **leia-me** com dois cliques para escrever dentro dele.']),
+            'Escreva uma linha para cada uma destas pastas: [[Clientes]], [[Financeiro]], [[Imagens]] e [[Recursos Humanos]]. Diga quantos arquivos ela tem e o que são. Exemplo: Vendas: 7 arquivos, recibos do mês.',
+            'Conte antes de escrever, porque o site confere os números. Em [[Financeiro]], some também os arquivos que estão nas pastas dos anos.',
             'Na última linha, escreva "++Organizado por:++" e o seu nome.',
-            LINUX ? 'Salve com o nome "++leia-me++" dentro de [[Documentos da Empresa]].' : 'Clique em **Arquivo** e em **Salvar**. O site só vê o que foi salvo.'],
+            LINUX ? 'Salve o arquivo com o nome "++leia-me++" dentro de [[Documentos da Empresa]].' : 'Clique em **Arquivo** e em **Salvar**. O site só vê o que foi salvo.'],
             ok: (P) => {
               const v = P && tem(P, 'leiame'); if (!v || !v.length) return PEND;
               const f = v.find((x) => x.txt != null); if (!f) return v.some((x) => x.erro) ? PEND : err('o leia-me precisa ser um arquivo de texto simples (.txt). Apague esse e crie outro seguindo o passo 1');
               if (f.dir.length) return err('o leia-me precisa ficar solto em [[Documentos da Empresa]], fora das outras pastas');
-              const t = M.norm(f.txt), p = PASTAS.filter((n) => !t.includes(M.norm(n)));
-              if (!t) return err('o arquivo está vazio. Escreva o texto e salve de novo (Ctrl + S)');
-              if (p.length) return err(`o texto ainda não fala de ${lista(p.map((n) => `[[${n}]]`))}`);
+              const t = M.norm(f.txt), tag = (n) => `[[${n}]]`;
+              if (!t) return err('o arquivo tem o nome certo, mas está vazio. Abra, escreva o texto e salve');
+              const p = PASTAS.filter((n) => !t.includes(M.norm(n))); if (p.length) return err(`o texto ainda não fala de ${lista(p.map(tag))}`);
+              const c = PASTAS.map((n) => [n, contados(f.txt, M.norm(n)), P.files.filter((x) => x.onde[0] === M.norm(n) && x.id !== 'atalho').length]);
+              const sem = c.filter((x) => !x[1].length); if (sem.length) return err(`diga quantos arquivos há em ${lista(sem.map((x) => tag(x[0])))}, na mesma linha do nome da pasta`);
+              const dif = c.find((x) => !x[1].includes(x[2]) && x[1].reduce((a, b) => a + b, 0) !== x[2]);
+              if (dif) return err(`o texto diz ${lista(dif[1].map(String))} para ${tag(dif[0])}, mas a pasta tem outra quantidade de arquivos. Abra a pasta, conte de novo${dif[0] === 'Financeiro' ? ', somando as pastas dos anos,' : ''} e corrija o texto`);
               return /organizad[oa] por\s*:?\s*[a-z]{2,}/.test(t) ? OK : err('falta a última linha: Organizado por: e o seu nome');
             } },
-          { n: '5.13', nome: 'Compactar as imagens', txt: ['Clique com o botão direito na pasta [[Imagens]] e crie o pacote. ' + (LINUX ? 'Escolha Comprimir e o formato .zip.' : 'Escolha **Enviar para** e **Pasta compactada**. No Windows 11, o caminho é Compactar para, Arquivo ZIP.'), 'O pacote deve se chamar "++Imagens++" e ficar em [[Documentos da Empresa]], ao lado das outras pastas.'],
+          { n: '5.13', nome: 'Compactar as imagens', txt: ['Clique com o botão direito na pasta [[Imagens]] e crie o pacote. ' + (LINUX ? 'Escolha Comprimir e o formato .zip.' : 'Escolha **Enviar para** e **Pasta compactada**. Outro caminho: selecione a pasta e, no alto da janela, clique em **Compartilhar** e em **Zip**. No Windows 11, use Compactar para, Arquivo ZIP.'), 'O pacote deve se chamar "++Imagens++" e ficar em [[Documentos da Empresa]], ao lado das outras pastas.'],
             ok: (P) => {
               const z = P && P.files.filter((f) => f.ext === 'zip' && !f.n.startsWith('arquivos do renato')); if (!z || !z.length) return PEND;
               const f = z.find((x) => x.n === 'imagens'); if (!f) return err(`o pacote se chama "${M.semExt(z[0].nome)}". Renomeie para "++Imagens++"`);

@@ -95,7 +95,7 @@
   // Botões que ficam dentro dos passos da etapa 1
   const passos = () => {
     const b = $('ac-baixar'), e = $('ac-escolher');
-    if (b) troca(b, `<a class="btn ${S.baixou ? '' : 'pri '}baixa" href="material/Arquivos-do-Renato.zip" download data-ac="baixou">${S.baixou ? '✓ Pacote baixado. Baixar de novo' : '⬇ Baixar Arquivos-do-Renato.zip'}</a>`);
+    if (b) troca(b, `<a class="btn ${S.baixou ? '' : 'pri '}baixa" href="material/Arquivos-do-Renato.zip?v=2" download="Arquivos-do-Renato.zip" data-ac="baixou">${S.baixou ? '✓ Pacote baixado. Baixar de novo' : '⬇ Baixar Arquivos-do-Renato.zip'}</a>`);
     if (e) troca(e, P && !MISSAO.errada(P) ? `<b class="feito">✓ Pasta escolhida: <span class="pst">${esc(P.nome)}</span> Não precisa escolher de novo.</b>` : `<button type="button" class="btn pri" data-ac="escolher">📁 Escolher a pasta</button>${ajuda()}`);
   };
   const conexao = () => {
@@ -105,7 +105,7 @@
     const ver = '<button type="button" class="btn verarv" data-ac="arv">O que o site vê</button>';
     const motivo = { fora: 'A [[Documentos da Empresa]] está dentro dela. Escolha só a de dentro.', renomear: 'Os arquivos estão certos, mas falta renomear a pasta para "++Documentos da Empresa++" (exercício 5.2). Depois, escolha de novo.', outra: 'Escolha a [[Documentos da Empresa]] inteira, aquela que tem todas as outras pastas dentro.' };
     troca(c, x ? `<div class="tx"><b>⚠️ O site está olhando a pasta errada:</b> <span class="pst">${esc(P.nome)}</span><small>${neg(motivo[x])}</small></div>${ver}<button type="button" class="btn pri" data-ac="${estado === 'foto' ? 'retrato' : 'escolher'}">📁 Escolher a pasta certa</button>`
-      : estado === 'vivo' ? `<div class="tx"><b>● O site está vendo a sua pasta:</b> <span class="pst">${esc(P.nome)}</span><small>Faça as tarefas nas pastas do computador, não aqui. A correção aparece sozinha. Última conferência às ${hora}.</small></div>${ver}<button type="button" class="lk" data-ac="escolher">Escolher outra pasta</button>`
+      : estado === 'vivo' ? `<div class="tx"><b>● O site está vendo a sua pasta:</b> <span class="pst">${esc(P.nome)}</span><small>Faça as tarefas nas pastas do computador, não aqui. A correção aparece sozinha. Última conferência às ${hora}.</small></div>${ver}${EXS[0].ok(P, {})[0] === 'err' ? '<button type="button" class="lk" data-ac="escolher">Escolher outra pasta</button>' : ''}`
       : estado === 'foto' ? `<div class="tx"><b>Sua pasta: ${esc(P.nome)}</b><small>Conferida às ${hora}. Mudou alguma coisa? Confira de novo.</small></div>${ver}<button type="button" class="btn pri" data-ac="retrato">Conferir de novo</button>`
       : `<div class="tx"><b>${estado === 'perdeu' ? 'Perdi a sua pasta de vista' : 'Sua pasta'}</b><small>${estado === 'perdeu' ? 'Ela foi renomeada, movida ou excluída. Escolha de novo.' : 'Para o site conferir, escolha a pasta <span class="pst">Documentos da Empresa</span>. Nada sai deste computador.'}</small>${ajuda()}</div><button type="button" class="btn pri" data-ac="escolher">📁 Escolher a pasta</button>`);
   };
