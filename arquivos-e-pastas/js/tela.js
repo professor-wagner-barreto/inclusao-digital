@@ -4,7 +4,6 @@
   const M = window.M, MISSAO = window.MISSAO, CHAVE = 'inclusao-digital-missao5', $ = (i) => document.getElementById(i);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const neg = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\+\+(.+?)\+\+/g, '<span class="dig">$1</span>').replace(/\[\[(.+?)\]\]/g, '<span class="pst">$1</span>');
-  const FB = window.WBFeedback || { convite: () => '', andamento() {} }; // convite para o formulário de opinião (/padrao/feedback.js)
   const EXS = MISSAO.temas.flatMap((t) => t.exs), ORDEM = ['ini', ...MISSAO.temas.map((t) => t.id), 'prog'];
   const S = { nome: '', aba: 'ini', res: {}, resp: {} };
   let raiz = null, P = null, estado = 'nada', hora = '', antes = null, lendo = false, prox = 0, sessao = 0, falhou = false;
@@ -43,7 +42,7 @@
     document.querySelectorAll('.stab').forEach((b) => { const t = MISSAO.temas.find((x) => x.id === b.dataset.ir); if (t) b.classList.toggle('feito', feitos(t.exs) === t.exs.length); });
     $('placar').textContent = `${feitos(EXS)} de ${EXS.length} exercícios`;
     const ok = feitos(EXS), n = EXS.length, t = MISSAO.temas.find((x) => x.id === S.aba);
-    $('andatx').textContent = ok === n ? 'Missão completa' : `${ok} de ${n}`; $('andabar').style.width = (ok / n) * 100 + '%'; FB.andamento('digital-5', ok === n);
+    $('andatx').textContent = ok === n ? 'Missão completa' : `${ok} de ${n}`; $('andabar').style.width = (ok / n) * 100 + '%';
     // resumo lido pela página do curso
     try { const a = JSON.parse(localStorage.getItem('wb-andamento') || '{}'), v = a['digital-5'], onde = t ? t.nome : S.aba === 'prog' ? 'Progresso' : 'Início'; if (!v || v.ok !== ok || v.onde !== onde) { a['digital-5'] = { ok, n, onde, em: Date.now() }; localStorage.setItem('wb-andamento', JSON.stringify(a)); } } catch (e) { /* idem */ }
     if (S.aba === 'prog') progresso();
@@ -140,7 +139,7 @@
     const c = feitos(EXS), q = Math.round((c / EXS.length) * 100), y = $('cheia').scrollTop;
     troca($('cheia'), `<div class="cap"><h1>Progresso · Missão 5</h1><p><b>Aluno:</b> ${esc(S.nome || '(escreva seu nome na aba Início)')}</p><div class="pg"><b class="big">${c}</b> de ${EXS.length} exercícios <b class="big">${q}%</b><div class="bar"><i style="width:${q}%"></i></div></div>${c === EXS.length ? '<p><a class="btn pri baixa" href="../programas/">Ir para a missão 6 ›</a></p>' : ''}
 <table class="prog"><thead><tr><th>Nº</th><th>Exercício</th><th class="tm">Etapa</th><th>Situação</th></tr></thead><tbody>${MISSAO.temas.flatMap((t) => t.exs.map((e) => `<tr data-ir="${t.id}" data-ex="${e.n}"><td>${e.n}</td><td><button type="button">${esc(e.nome)}</button></td><td class="tm">${esc(t.nome)}</td><td class="${st(e.n)[0]}">${neg(stTxt(st(e.n)))}</td></tr>`)).join('')}</tbody></table>
-<p class="muted">Clique numa linha para voltar ao exercício.</p><div class="recomeco"><button type="button" class="btn" data-ac="recomecar">↺ Recomeçar esta missão do zero</button><span class="muted">O progresso fica salvo só neste navegador, neste computador.</span></div>${FB.convite('digital-5')}</div>`);
+<p class="muted">Clique numa linha para voltar ao exercício.</p><div class="recomeco"><button type="button" class="btn" data-ac="recomecar">↺ Recomeçar esta missão do zero</button><span class="muted">O progresso fica salvo só neste navegador, neste computador.</span></div></div>`);
     $('cheia').scrollTop = y;
   };
   const painel = (t) => {

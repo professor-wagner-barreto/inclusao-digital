@@ -2,6 +2,7 @@
    Cada missão define window.MISSAO e carrega este arquivo por último. A missão 5 tem tela própria (lê pasta). */
 (function () {
   'use strict';
+  const FB = window.WBFeedback || { convite: () => '', andamento() {} }; // convite para o formulário de opinião (/padrao/feedback.js), só na última missão
   const MI = window.MISSAO, CHAVE = 'inclusao-digital-missao' + MI.num, ID = 'digital-' + MI.num, NOME = 'inclusao-digital-nome', $ = (i) => document.getElementById(i);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // Mesma marcação da missão 5: **negrito**, ++o que digitar++, [[pasta]]; aqui também ((tecla))
@@ -34,7 +35,7 @@
     document.querySelectorAll('.sit[data-s]').forEach((d) => { const r = st(d.dataset.s), h = neg(stTxt(r, por(d.dataset.s))); d.className = 'sit ' + r[0]; if (d._h !== h) { d._h = h; d.innerHTML = h; } });
     document.querySelectorAll('.stab').forEach((b) => { const t = MI.temas.find((x) => x.id === b.dataset.ir); if (t) b.classList.toggle('feito', feitos(t.exs) === t.exs.length); });
     const ok = feitos(EXS), n = EXS.length, t = MI.temas.find((x) => x.id === S.aba);
-    $('placar').textContent = `${ok} de ${n} exercícios`; $('andatx').textContent = ok === n ? 'Missão completa' : `${ok} de ${n}`; $('andabar').style.width = (ok / n) * 100 + '%';
+    $('placar').textContent = `${ok} de ${n} exercícios`; $('andatx').textContent = ok === n ? 'Missão completa' : `${ok} de ${n}`; $('andabar').style.width = (ok / n) * 100 + '%'; FB.andamento(ID, ok === n);
     // resumo lido pela página do curso
     try { const a = JSON.parse(ler('wb-andamento') || '{}'), v = a[ID], onde = t ? t.nome : S.aba === 'prog' ? 'Progresso' : 'Início'; if (!v || v.ok !== ok || v.onde !== onde) { a[ID] = { ok, n, onde, em: Date.now() }; gravar('wb-andamento', JSON.stringify(a)); } } catch (e) { /* idem */ }
   };
@@ -103,7 +104,7 @@
     const c = feitos(EXS), q = Math.round((c / EXS.length) * 100);
     $('cheia').innerHTML = `<div class="cap"><h1>Progresso · Missão ${MI.num}</h1><p><b>Aluno:</b> ${esc(nome || '(escreva seu nome na aba Início)')}</p><div class="pg"><b class="big">${c}</b> de ${EXS.length} exercícios <b class="big">${q}%</b><div class="bar"><i style="width:${q}%"></i></div></div>
 <table class="prog"><thead><tr><th>Nº</th><th>Exercício</th><th class="tm">Etapa</th><th>Situação</th></tr></thead><tbody>${MI.temas.flatMap((t) => t.exs.map((e) => `<tr data-ir="${t.id}" data-ex="${e.n}"><td>${e.n}</td><td><button type="button">${esc(e.nome)}</button></td><td class="tm">${esc(t.nome)}</td><td class="${st(e.n)[0]}">${neg(stTxt(st(e.n)))}</td></tr>`)).join('')}</tbody></table>
-<p class="muted">Clique numa linha para voltar ao exercício.</p>${c === EXS.length && MI.fecho ? `<p class="fecho">🎓 <b>${esc(MI.fecho)}</b></p>` : ''}${c === EXS.length && MI.prox ? `<p><a class="btn pri link" href="../${MI.prox[0]}/">Ir para a ${esc(MI.prox[1])} ›</a></p>` : ''}<div class="recomeco"><button type="button" class="btn" data-ac="recomecar">↺ Recomeçar esta missão do zero</button><span class="muted">O progresso fica salvo só neste navegador, neste computador.</span></div></div>`;
+<p class="muted">Clique numa linha para voltar ao exercício.</p>${c === EXS.length && MI.fecho ? `<p class="fecho">🎓 <b>${esc(MI.fecho)}</b></p>` : ''}${c === EXS.length && MI.prox ? `<p><a class="btn pri link" href="../${MI.prox[0]}/">Ir para a ${esc(MI.prox[1])} ›</a></p>` : ''}<div class="recomeco"><button type="button" class="btn" data-ac="recomecar">↺ Recomeçar esta missão do zero</button><span class="muted">O progresso fica salvo só neste navegador, neste computador.</span></div>${FB.convite(ID)}</div>`;
   };
   const painel = (t) => {
     const i = ORDEM.indexOf(t.id), p = $('painel');
