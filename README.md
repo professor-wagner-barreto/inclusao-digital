@@ -3,11 +3,11 @@
 Site publicado pelo GitHub Pages a partir da branch `main` (pasta raiz):
 https://professor-wagner-barreto.github.io/inclusao-digital/
 
-Protótipo em teste: missões 1 a 5 de 8.
+Curso em teste, com oito missões.
 
 - `index.html`: página do tema.
 - `nucleo/`: motor das missões feitas no site (tela, tipos de exercício, correção, progresso) e as explicações gerais, que só a missão 1 mostra.
-- `linha-do-tempo/`, `hardware-e-software/`, `sistema-operacional/`, `mouse-e-teclado/`: missões 1 a 4. O conteúdo de cada uma está em `missao.js`. Usam também o CSS da missão 5.
+- `linha-do-tempo/`, `hardware-e-software/`, `sistema-operacional/`, `mouse-e-teclado/`, `programas/`, `painel-de-controle/`, `desafio-final/`: missões 1 a 4 e 6 a 8. O conteúdo de cada uma está em `missao.js`. Usam também o CSS da missão 5.
 - `arquivos-e-pastas/`: a missão 5, em JavaScript puro, sem etapa de build. O aluno organiza uma pasta no próprio computador e o site confere.
   - `js/missao.js`: textos, exercícios e regra de correção.
   - `js/pasta.js`: leitura da pasta escolhida e reconhecimento dos arquivos.

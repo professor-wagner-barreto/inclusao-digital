@@ -88,7 +88,7 @@
   const montar = (e, d) => {
     if (e.fig) d.append(el('div', 'fig', e.fig));
     // livre: a própria missão desenha. Depois de certo, continua certo, mesmo que o aluno mexa de novo
-    if (e.livre) e.livre(d, { ok: () => marca(e.n, ['ok']), err: (m) => st(e.n)[0] !== 'ok' && marca(e.n, ['err', m]), pend: (m) => st(e.n)[0] !== 'ok' && marca(e.n, m ? ['pend', m] : ['pend']), feito: () => st(e.n)[0] === 'ok', el, esc, neg, norm });
+    if (e.livre) e.livre(d, { ok: () => marca(e.n, ['ok']), err: (m) => st(e.n)[0] !== 'ok' && marca(e.n, ['err', m]), pend: (m) => st(e.n)[0] !== 'ok' && marca(e.n, m ? ['pend', m] : ['pend']), feito: () => st(e.n)[0] === 'ok', nota: aviso, el, esc, neg, norm });
     if (e.tipo) TIPOS[e.tipo](e, d);
   };
 
@@ -103,7 +103,7 @@
     const c = feitos(EXS), q = Math.round((c / EXS.length) * 100);
     $('cheia').innerHTML = `<div class="cap"><h1>Progresso · Missão ${MI.num}</h1><p><b>Aluno:</b> ${esc(nome || '(escreva seu nome na aba Início)')}</p><div class="pg"><b class="big">${c}</b> de ${EXS.length} exercícios <b class="big">${q}%</b><div class="bar"><i style="width:${q}%"></i></div></div>
 <table class="prog"><thead><tr><th>Nº</th><th>Exercício</th><th class="tm">Etapa</th><th>Situação</th></tr></thead><tbody>${MI.temas.flatMap((t) => t.exs.map((e) => `<tr data-ir="${t.id}" data-ex="${e.n}"><td>${e.n}</td><td><button type="button">${esc(e.nome)}</button></td><td class="tm">${esc(t.nome)}</td><td class="${st(e.n)[0]}">${neg(stTxt(st(e.n)))}</td></tr>`)).join('')}</tbody></table>
-<p class="muted">Clique numa linha para voltar ao exercício.</p>${c === EXS.length && MI.prox ? `<p><a class="btn pri link" href="../${MI.prox[0]}/">Ir para a ${esc(MI.prox[1])} ›</a></p>` : ''}<div class="recomeco"><button type="button" class="btn" data-ac="recomecar">↺ Recomeçar esta missão do zero</button><span class="muted">O progresso fica salvo só neste navegador, neste computador.</span></div></div>`;
+<p class="muted">Clique numa linha para voltar ao exercício.</p>${c === EXS.length && MI.fecho ? `<p class="fecho">🎓 <b>${esc(MI.fecho)}</b></p>` : ''}${c === EXS.length && MI.prox ? `<p><a class="btn pri link" href="../${MI.prox[0]}/">Ir para a ${esc(MI.prox[1])} ›</a></p>` : ''}<div class="recomeco"><button type="button" class="btn" data-ac="recomecar">↺ Recomeçar esta missão do zero</button><span class="muted">O progresso fica salvo só neste navegador, neste computador.</span></div></div>`;
   };
   const painel = (t) => {
     const i = ORDEM.indexOf(t.id), p = $('painel');

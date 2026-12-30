@@ -57,7 +57,7 @@
     temas: [
       {
         id: 'a', nome: '1. Receber', titulo: '1. Receber os arquivos', tempo: 'Tempo sugerido: 8 min · Baixar, extrair, renomear e mostrar a pasta ao site.',
-        recado: 'Oi! Boas-vindas à Papelaria Girassol. O Renato trocou de setor e deixou todos os arquivos misturados num pacote. Primeiro vamos trazer esse pacote para o seu computador. Faça um passo de cada vez, na ordem. E não saia do computador antes de terminar: aqui os arquivos são apagados na saída.',
+        recado: 'Oi! O Renato trocou de setor e deixou todos os arquivos misturados num pacote. Primeiro vamos trazer esse pacote para o seu computador. Faça um passo de cada vez, na ordem. Se o computador for compartilhado, termine antes de sair, porque os arquivos podem ser apagados.',
         conceitos: [
           ['Arquivo, pasta e arquivo compactado', [
             'Arquivo é cada coisa guardada no computador: um texto, uma imagem, uma conta em PDF.',
