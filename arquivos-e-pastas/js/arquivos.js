@@ -8,13 +8,13 @@ window.ARQUIVOS = [
  },
  {
   "id": "energia",
-  "nome": "boleto_energia_2025-11.pdf",
-  "hash": "09509d9c"
+  "nome": "boleto_energia_2026-11.pdf",
+  "hash": "2db32c0b"
  },
  {
   "id": "internet",
-  "nome": "boleto_internet_2026-01.pdf",
-  "hash": "9706881b"
+  "nome": "boleto_internet_2027-01.pdf",
+  "hash": "f2fc3f7f"
  },
  {
   "id": "escala",
@@ -51,13 +51,13 @@ window.ARQUIVOS = [
  },
  {
   "id": "limpeza",
-  "nome": "nota_fiscal_limpeza_2026-02.pdf",
-  "hash": "09cca29f"
+  "nome": "nota_fiscal_limpeza_2027-01.pdf",
+  "hash": "ff1161c3"
  },
  {
   "id": "papel",
-  "nome": "nota_fiscal_papel_2025-12.pdf",
-  "hash": "dc5ffd69"
+  "nome": "nota_fiscal_papel_2026-12.pdf",
+  "hash": "6d7108a7"
  },
  {
   "id": "pedido",
