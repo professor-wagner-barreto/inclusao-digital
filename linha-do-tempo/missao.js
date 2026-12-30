@@ -22,7 +22,7 @@ window.MISSAO = {
           campo: 'Segundos', ex: 'Exemplo: 1500', val: (v) => { const n = +v.replace(/segundos?|[.\s]/g, '').replace(',', '.'); return n === 200000 || (n > 0 && [20000, 2000000].includes(n) ? 'quase. Confira a quantidade de zeros: 1 bilhão tem nove' : 'divida 1000000000 por 5000. O primeiro número tem nove zeros'); }, fim: 'São 200.000 segundos, mais de dois dias. O computador de hoje faz isso em um segundo.' },
       ] },
     { id: 'c', nome: '3. Mesa e bolso', titulo: '3. Na mesa, na rede e no bolso', tempo: 'Tempo sugerido: 5 min · Computador pessoal, internet e celular.',
-      recado: 'Agora a parte que os clientes viveram. Tem gente que ainda guarda disquete em casa!',
+      recado: 'Agora vem a época que os próprios clientes vivenciaram. Tem gente que ainda guarda disquete em casa!',
       conceitos: [['Do computador pessoal ao Pix', ['Em 1981, o **IBM PC** levou o computador para as mesas dos escritórios. Em 1985 saiu o primeiro **Windows**. A internet comercial começou no Brasil em **1995**.', 'O iPhone, de 2007, popularizou o celular com tela de toque. Em 2020, o **Pix** colocou o pagamento na hora dentro do celular.']], ['Tamanho dos arquivos', ['Todo arquivo ocupa espaço. **1 MB** (megabyte) tem cerca de 1.000 **KB** (kilobytes), e **1 GB** (gigabyte) tem cerca de 1.000 MB.', 'Um disquete comum guardava 1,44 MB. Um pen drive de 32 GB guarda mais que 20 mil disquetes.']]],
       exs: [
         { n: '1.5', nome: 'Do escritório ao celular', tipo: 'ordem', txt: ['Coloque do **mais antigo** para o **mais novo**.'],
