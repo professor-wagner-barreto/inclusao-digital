@@ -3,7 +3,7 @@
 Site publicado pelo GitHub Pages a partir da branch `main` (pasta raiz):
 https://professor-wagner-barreto.github.io/inclusao-digital/
 
-Curso em teste, com oito missões.
+Curso com oito missões, com cartão na página inicial do site.
 
 - `index.html`: página do tema.
 - `nucleo/`: motor das missões feitas no site (tela, tipos de exercício, correção, progresso) e as explicações gerais, que só a missão 1 mostra.

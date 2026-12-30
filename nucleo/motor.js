@@ -16,7 +16,7 @@
   let nome = ler(NOME); if (nome == null) try { nome = JSON.parse(ler('inclusao-digital-missao5') || '{}').nome || ''; } catch (e) { nome = ''; }
   const salvar = () => gravar(CHAVE, JSON.stringify(S));
 
-  document.body.insertAdjacentHTML('afterbegin', `<div id="app"><header class="top"><a class="brand" href="../" title="Inclusão Digital"><img src="../img/logo-wbarreto-compacto-branco.svg" alt="WBarreto" height="26"></a><a class="appname" href="../">Inclusão Digital</a><span class="proto">Protótipo</span><span class="grow"></span>
+  document.body.insertAdjacentHTML('afterbegin', `<div id="app"><header class="top"><a class="brand" href="../" title="Inclusão Digital"><img src="../img/logo-wbarreto-compacto-branco.svg" alt="WBarreto" height="26"></a><a class="appname" href="../">Inclusão Digital</a><span class="grow"></span>
 <button type="button" class="anda" data-ir="prog" title="Ver o progresso da missão"><span class="trilho"><i id="andabar"></i></span><span id="andatx"></span></button><div class="wb-ajustes" data-ajustes></div><a class="topbtn" href="../">← Missões</a></header>
 <div class="main" id="main" hidden><section id="painel" class="painel" aria-label="Conceito e exercícios"></section></div><div id="cheia" class="cheia"></div><nav class="sheetbar" id="tabs" aria-label="Etapas"></nav>
 <footer class="status"><span class="contato">Prof. Wagner Barreto · Contato: <a class="zap" href="https://wa.me/5544999782969" target="_blank" rel="noopener" title="Conversar no WhatsApp" aria-label="Conversar no WhatsApp: (44) 99978-2969"><img src="/padrao/whatsapp.svg" alt="" width="14" height="14">(44) 99978-2969</a></span><span id="placar" class="stats"></span></footer></div><div id="toast" role="status"></div>`);
