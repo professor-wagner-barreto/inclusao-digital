@@ -3,10 +3,12 @@
 Site publicado pelo GitHub Pages a partir da branch `main` (pasta raiz):
 https://professor-wagner-barreto.github.io/inclusao-digital/
 
-Protótipo em teste: por enquanto só a missão de arquivos e pastas.
+Protótipo em teste: missões 1 a 5 de 8.
 
 - `index.html`: página do tema.
-- `arquivos-e-pastas/`: a missão, em JavaScript puro, sem etapa de build. O aluno organiza uma pasta no próprio computador e o site confere.
+- `nucleo/`: motor das missões feitas no site (tela, tipos de exercício, correção, progresso) e as explicações gerais, que só a missão 1 mostra.
+- `linha-do-tempo/`, `hardware-e-software/`, `sistema-operacional/`, `mouse-e-teclado/`: missões 1 a 4. O conteúdo de cada uma está em `missao.js`. Usam também o CSS da missão 5.
+- `arquivos-e-pastas/`: a missão 5, em JavaScript puro, sem etapa de build. O aluno organiza uma pasta no próprio computador e o site confere.
   - `js/missao.js`: textos, exercícios e regra de correção.
   - `js/pasta.js`: leitura da pasta escolhida e reconhecimento dos arquivos.
   - `js/tela.js`: tela, conexão com a pasta e progresso (`localStorage`).

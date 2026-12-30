@@ -1,0 +1,45 @@
+/* Missão 1 · Linha do tempo dos computadores */
+window.MISSAO = {
+  num: 1, geral: true, titulo: 'Missão 1: do papel ao celular', prox: ['hardware-e-software', 'missão 2'],
+  intro: ['Hoje é o seu primeiro dia de trabalho na Papelaria Girassol. A loja vai montar uma vitrine sobre a história dos computadores, e a Célia precisa de ajuda para não publicar nada errado.'],
+  temas: [
+    { id: 'a', nome: '1. Origem', titulo: '1. Das contas à mão ao primeiro computador', tempo: 'Tempo sugerido: 6 min · Ábaco, cartões perfurados e válvulas.',
+      recado: 'Que bom que você chegou! As fichas da vitrine caíram no chão e misturaram tudo. Você coloca em ordem para mim?',
+      conceitos: [['De onde veio o computador', ['Muito antes da eletrônica, já existiam máquinas para fazer contas. O ábaco tem milhares de anos. Em 1642, Blaise Pascal criou uma calculadora de engrenagens, a Pascalina.', 'Em 1890, o censo dos Estados Unidos usou **cartões perfurados**: cada furo era uma resposta, e máquinas contavam os furos.', 'Em 1946 foi apresentado o **ENIAC**, computador eletrônico que ocupava uma sala inteira. Seis mulheres fizeram os primeiros programas dele.']]],
+      exs: [
+        { n: '1.1', nome: 'As fichas caíram no chão', tipo: 'ordem', txt: ['Coloque as fichas da **mais antiga** para a **mais nova**. Arraste cada ficha ou use os botões ▲ e ▼.'],
+          itens: ['**Ábaco**: contas que correm em hastes', '**Pascalina**: calculadora de engrenagens', '**Cartões perfurados** no censo dos Estados Unidos', '**ENIAC**: computador que ocupava uma sala', '**Patinho Feio**: computador projetado e construído no Brasil'], ini: [3, 0, 4, 2, 1], dica: 'As datas das quatro primeiras estão no conceito acima; o Patinho Feio veio depois do ENIAC', fim: 'Ábaco (Antiguidade), Pascalina (1642), censo (1890), ENIAC (1946) e Patinho Feio (1972).' },
+        { n: '1.2', nome: 'A etiqueta errada', tipo: 'escolha', txt: ['Uma destas etiquetas tem um erro e não pode ir para a vitrine. Qual?'],
+          ops: [['Censo de 1890: máquinas contavam os furos de cartões de papel.', 'essa etiqueta está certa. O conceito fala dos cartões de 1890'], ['ENIAC, 1946: funcionava com Windows e era usado por meio de um mouse.', true], ['Pascalina, 1642: somava e subtraía girando engrenagens.', 'essa etiqueta está certa. A Pascalina era mecânica']], fim: 'O Windows só apareceu em 1985. O ENIAC era programado com cabos e chaves.' },
+      ] },
+    { id: 'b', nome: '2. Miniatura', titulo: '2. Cada vez menor e mais rápido', tempo: 'Tempo sugerido: 5 min · Da válvula ao microprocessador.',
+      recado: 'Um cliente perguntou como uma sala inteira virou um celular. Preciso de uma resposta simples para o cartaz.',
+      conceitos: [['O que encolheu', ['O computador trabalha com milhões de chaves que ligam e desligam. A história dele é a história de **diminuir essas chaves**.', 'A **válvula** parecia uma lâmpada. O **transistor** (1947) fazia o mesmo sem esquentar tanto. O **circuito integrado** (1958) juntou vários transistores numa peça só. O **microprocessador** (1971) colocou o processador inteiro num chip.']]],
+      exs: [
+        { n: '1.3', nome: 'Quem é quem no cartaz', tipo: 'classe', lista: true, cols: ['Válvula', 'Transistor', 'Circuito integrado', 'Microprocessador'], txt: ['Ligue cada descrição à peça certa.'],
+          itens: [['Substituiu a válvula: menor, mais frio e mais econômico', 1, 'é a peça de 1947'], ['O processador completo num único chip', 3, 'é a peça de 1971'], ['Parecia uma lâmpada, esquentava e queimava com frequência', 0, 'é a mais antiga das quatro'], ['Vários transistores reunidos numa peça só', 2, 'é a peça de 1958']] },
+        { n: '1.4', nome: 'Uma conta de respeito', tipo: 'campo', passos: ['O ENIAC fazia cerca de 5 mil somas por segundo. Um computador comum de hoje passa de 1 bilhão.', 'Abra a **Calculadora** do computador: clique no botão Iniciar, digite "++calculadora++" e tecle ((Enter)).', 'Descubra quantos segundos o ENIAC levaria para fazer 1 bilhão de somas. Divida ++1000000000++ por ++5000++.'],
+          campo: 'Segundos', ex: 'Exemplo: 1500', val: (v) => { const n = +v.replace(/segundos?|[.\s]/g, '').replace(',', '.'); return n === 200000 || (n > 0 && [20000, 2000000].includes(n) ? 'quase. Confira a quantidade de zeros: 1 bilhão tem nove' : 'divida 1000000000 por 5000. O primeiro número tem nove zeros'); }, fim: 'São 200.000 segundos, mais de dois dias. O computador de hoje faz isso em um segundo.' },
+      ] },
+    { id: 'c', nome: '3. Mesa e bolso', titulo: '3. Na mesa, na rede e no bolso', tempo: 'Tempo sugerido: 5 min · Computador pessoal, internet e celular.',
+      recado: 'Agora a parte que os clientes viveram. Tem gente que ainda guarda disquete em casa!',
+      conceitos: [['Do computador pessoal ao Pix', ['Em 1981, o **IBM PC** levou o computador para as mesas dos escritórios. Em 1985 saiu o primeiro **Windows**. A internet comercial começou no Brasil em **1995**.', 'O iPhone, de 2007, popularizou o celular com tela de toque. Em 2020, o **Pix** colocou o pagamento na hora dentro do celular.']], ['Tamanho dos arquivos', ['Todo arquivo ocupa espaço. **1 MB** (megabyte) tem cerca de 1.000 **KB** (kilobytes), e **1 GB** (gigabyte) tem cerca de 1.000 MB.', 'Um disquete comum guardava 1,44 MB. Um pen drive de 32 GB guarda mais que 20 mil disquetes.']]],
+      exs: [
+        { n: '1.5', nome: 'Do escritório ao celular', tipo: 'ordem', txt: ['Coloque do **mais antigo** para o **mais novo**.'],
+          itens: ['**IBM PC** nos escritórios', 'Primeiro **Windows**', '**Internet comercial** no Brasil', '**iPhone**', '**Pix**'], ini: [2, 4, 0, 3, 1], dica: 'Confira as datas no conceito acima', fim: '1981, 1985, 1995, 2007 e 2020.' },
+        { n: '1.6', nome: 'Cabe no disquete?', tipo: 'classe', cols: ['Cabe', 'Não cabe'], txt: ['O disquete da vitrine guarda **1,44 MB**. Diga o que caberia nele.'],
+          itens: [['Texto de 20 KB', 0, '1 MB tem cerca de 1.000 KB, então 20 KB é bem pouco'], ['Foto de celular de 3 MB', 1, 'compare 3 MB com 1,44 MB'], ['Planilha de 300 KB', 0, '300 KB é menos de meio MB'], ['Vídeo de 90 MB', 1, 'compare 90 MB com 1,44 MB'], ['Música de 4 MB', 1, 'compare 4 MB com 1,44 MB']] },
+      ] },
+    { id: 'd', nome: '4. No trabalho', titulo: '4. O que mudou no trabalho', tempo: 'Tempo sugerido: 6 min · Tarefas antigas, ferramentas novas e pesquisa.',
+      recado: 'Para fechar, quero mostrar como era o trabalho antes. E confira uma informação para mim: não publico nada sem confirmar.',
+      conceitos: [['A tarefa continua, a ferramenta muda', ['Controlar vendas, escrever cartas e guardar documentos são tarefas antigas. O computador mudou o jeito de fazer. Quem entende a tarefa aprende qualquer programa novo com mais facilidade.']], ['Informação confiável', ['Antes de usar um dado, veja **quem publicou**, **quando** e se **outra fonte séria confirma**. Site oficial, universidade e jornal conhecido valem mais do que mensagem encaminhada.']]],
+      exs: [
+        { n: '1.7', nome: 'Antes e depois', tipo: 'classe', lista: true, cols: ['Planilha', 'E-mail', 'Editor de texto', 'Pastas no computador ou na nuvem', 'Pix'], txt: ['Escolha a ferramenta que hoje faz o trabalho de cada item antigo.'],
+          itens: [['Caderno com as contas de cada cliente', 0, 'pense em linhas, colunas e soma automática'], ['Máquina de escrever', 2, 'ela servia para escrever e formatar cartas'], ['Armário de aço cheio de documentos', 3, 'ele servia para guardar e encontrar arquivos'], ['Carta enviada pelo correio', 1, 'é uma mensagem escrita com endereço de quem recebe'], ['Cheque para pagar um fornecedor', 4, 'o cheque servia para pagar']] },
+        { n: '1.8', nome: 'Pesquisar antes de publicar', tipo: 'campo', passos: ['Abra uma nova aba do navegador: segure ((Ctrl)) e tecle ((T)).', 'Pesquise: "++computador Patinho Feio 1972++".', 'Descubra em qual universidade ele foi construído. Abra pelo menos duas páginas para confirmar.', 'Volte para esta aba, clicando nela no alto da janela, e escreva a sigla da universidade.'],
+          campo: 'Sigla da universidade', ex: 'Exemplo: UFPR', val: (v) => /\busp\b|universidade de sao paulo/.test(v) || (/poli/.test(v) ? 'a Escola Politécnica faz parte de uma universidade. Escreva a sigla dela' : 'não é essa. Procure uma página da própria universidade ou de uma revista de ciência'), fim: 'Foi na USP, na Escola Politécnica, em São Paulo.' },
+        { n: '1.9', nome: 'Em qual fonte confiar', tipo: 'escolha', txt: ['A Célia quer confirmar a data em que o Pix começou a funcionar. Qual fonte é a melhor?'],
+          ops: [['Um áudio encaminhado no grupo da família', 'ninguém sabe quem gravou nem de onde veio a informação'], ['A resposta de uma inteligência artificial, sem link nem fonte', 'ela pode acertar, mas também pode inventar. Sem fonte, não dá para conferir'], ['A página do Banco Central, que criou o Pix', true], ['O primeiro resultado da pesquisa, marcado como anúncio', 'anúncio aparece primeiro porque alguém pagou, não porque é o mais confiável']], fim: 'Quem criou o serviço é a fonte mais direta.' },
+      ] },
+  ],
+};
