@@ -9,6 +9,8 @@
   let raiz = null, P = null, estado = 'nada', hora = '', antes = null, lendo = false, prox = 0, sessao = 0, falhou = false;
 
   try { Object.assign(S, JSON.parse(localStorage.getItem(CHAVE) || '{}')); } catch (e) { /* sem gravação: segue sem salvar */ }
+  // o nome é o mesmo em todas as missões
+  const NOME = 'inclusao-digital-nome'; try { S.nome = S.nome || localStorage.getItem(NOME) || ''; } catch (e) { /* idem */ }
   // Só redesenha se mudou: a releitura automática não pode tirar o foco nem engolir um clique
   const troca = (e, h) => { if (e._h !== h) { e._h = h; e.innerHTML = h; } };
   const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { /* idem */ } };
@@ -126,16 +128,16 @@
     troca($('cheia'), `<div class="cap"><img src="../img/logo-wbarreto.svg" alt="WBarreto" height="42"><h1>${esc(MISSAO.titulo)}</h1>
 <p>Na Papelaria Girassol, uma empresa fictícia, a Célia, do administrativo, vai pedir para você organizar os arquivos que o Renato deixou. <b>Você faz tudo no computador de verdade</b>, e o site confere.</p>
 <label class="nome">Seu nome <input id="nome" value="${esc(S.nome)}" placeholder="Digite seu nome" maxlength="60" autocomplete="off"></label>
-<div class="g2"><section><h2>Como funciona</h2><ol><li>As abas embaixo são as etapas. Siga na ordem.</li><li>Na etapa 1 você traz os arquivos para o computador e mostra a pasta ao site.</li><li>Você escolhe a pasta <b>uma vez só</b>. Depois, faça os exercícios nas pastas do computador, e a correção aparece aqui sozinha.</li><li>Deixe as duas janelas lado a lado: tecla Windows + seta para a esquerda numa, Windows + seta para a direita na outra.</li></ol></section>
-<section><h2>O que significa cada situação</h2><p><b>⏳ Pendente</b>: você ainda não fez.</p><p><b>✅ Correto</b>: exercício certo.</p><p><b>❌ Errado</b>: falta alguma coisa. A dica diz o quê.</p><h2>Destaques no texto</h2><p><span class="pst">Clientes</span> é o nome de uma pasta.</p><p>"<span class="dig">Clientes</span>" é o que você deve digitar, sem as aspas.</p></section></div>
+<div class="g2"><section><h2>Nesta missão</h2><ol><li>Na etapa 1 você traz os arquivos para o computador e mostra a pasta ao site.</li><li>Você escolhe a pasta <b>uma vez só</b>. Depois, faça os exercícios nas pastas do computador, e a correção aparece aqui sozinha.</li><li>Deixe as duas janelas lado a lado: tecla Windows + seta para a esquerda numa, Windows + seta para a direita na outra.</li></ol></section>
+<section><h2>Lembrete</h2><p>Siga as abas de baixo, na ordem. <span class="pst">Clientes</span> é o nome de uma pasta. "<span class="dig">Clientes</span>" é o que você deve digitar, sem as aspas.</p><p><a href="../linha-do-tempo/?inicio">Ver as explicações gerais do curso, na missão 1</a></p></section></div>
 <div class="priv"><b>🔒 Seus arquivos não saem deste computador.</b> O site só lê a pasta que você escolher, aqui mesmo no navegador, e não envia nem altera nada. Escolha só a pasta da missão, nunca uma pasta pessoal.</div>
-<div class="sair"><b>⏰ Termine a missão antes de sair do computador.</b> Em laboratório, os arquivos baixados costumam ser apagados quando você sai da conta. Se isso acontecer, é preciso baixar o pacote e organizar de novo.</div>
+<div class="sair"><b>⏰ Termine a missão antes de sair do computador.</b> Em computador compartilhado, os arquivos baixados podem ser apagados quando você sai da conta. Se isso acontecer, é preciso baixar o pacote e organizar de novo.</div>
 <button type="button" class="btn pri" data-ir="a">Começar ›</button></div>`);
-    $('nome').oninput = (e) => { S.nome = e.target.value; salvar(); };
+    $('nome').oninput = (e) => { S.nome = e.target.value; salvar(); try { localStorage.setItem(NOME, S.nome); } catch (x) { /* idem */ } };
   };
   const progresso = () => {
     const c = feitos(EXS), q = Math.round((c / EXS.length) * 100), y = $('cheia').scrollTop;
-    troca($('cheia'), `<div class="cap"><h1>Progresso · Missão 5</h1><p><b>Aluno:</b> ${esc(S.nome || '(escreva seu nome na aba Início)')}</p><div class="pg"><b class="big">${c}</b> de ${EXS.length} exercícios <b class="big">${q}%</b><div class="bar"><i style="width:${q}%"></i></div></div>
+    troca($('cheia'), `<div class="cap"><h1>Progresso · Missão 5</h1><p><b>Aluno:</b> ${esc(S.nome || '(escreva seu nome na aba Início)')}</p><div class="pg"><b class="big">${c}</b> de ${EXS.length} exercícios <b class="big">${q}%</b><div class="bar"><i style="width:${q}%"></i></div></div>${c === EXS.length ? '<p><a class="btn pri baixa" href="../programas/">Ir para a missão 6 ›</a></p>' : ''}
 <table class="prog"><thead><tr><th>Nº</th><th>Exercício</th><th class="tm">Etapa</th><th>Situação</th></tr></thead><tbody>${MISSAO.temas.flatMap((t) => t.exs.map((e) => `<tr data-ir="${t.id}" data-ex="${e.n}"><td>${e.n}</td><td><button type="button">${esc(e.nome)}</button></td><td class="tm">${esc(t.nome)}</td><td class="${st(e.n)[0]}">${neg(stTxt(st(e.n)))}</td></tr>`)).join('')}</tbody></table>
 <p class="muted">Clique numa linha para voltar ao exercício.</p><div class="recomeco"><button type="button" class="btn" data-ac="recomecar">↺ Recomeçar esta missão do zero</button><span class="muted">O progresso fica salvo só neste navegador, neste computador.</span></div></div>`);
     $('cheia').scrollTop = y;

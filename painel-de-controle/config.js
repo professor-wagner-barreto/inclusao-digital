@@ -1,0 +1,59 @@
+/* Simulação das Configurações, do Painel de Controle e do Gerenciador de Tarefas. Menus reduzidos ao que a missão usa. */
+(function () {
+  'use strict';
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const caixa = (d, titulo, cls) => { const c = document.createElement('div'); c.className = 'sim cfg ' + (cls || ''); c.innerHTML = `<div class="tit"><span>${titulo}</span></div><div class="dentro"></div>`; d.append(c); return c.lastChild; };
+  const MENU = [['🖥️', 'Sistema', ['Tela', 'Som', 'Armazenamento']], ['🖨️', 'Bluetooth e dispositivos', ['Impressoras e scanners', 'Mouse']], ['🌐', 'Rede e Internet', ['Wi-Fi']], ['🎨', 'Personalização', ['Tela de fundo']], ['📦', 'Aplicativos', ['Aplicativos instalados']], ['👤', 'Contas', ['Opções de entrada']], ['🕒', 'Hora e idioma', ['Data e hora']], ['♿', 'Acessibilidade', ['Tamanho do texto', 'Lupa']], ['🔄', 'Windows Update', null]];
+  const FUSOS = [['-05:00', 'Rio Branco', 12], ['-04:00', 'Manaus', 13], ['-03:00', 'Brasília', 14], ['-02:00', 'Fernando de Noronha', 15]];
+  // fim(estado): chamado a cada mudança
+  window.CONFIG = function (d, fim) {
+    const v = { cat: null, pag: null, brilho: 70, vol: 40, texto: 100, textoTmp: 100, fuso: 1, imps: ['Salvar em PDF'], padrao: 'Salvar em PDF', busca: false, rede: null, abre: null, senhaErr: false, temp: {}, limpo: null, upd: 0, hora: '', reinicio: '' };
+    const c = caixa(d, '⚙️ Configurações');
+    const TEMP = [['tmp', 'Arquivos temporários de programas', '2,1 GB', 'Sobras de instalação. Pode apagar.'], ['cache', 'Cache do navegador', '1,4 GB', 'Cópias de páginas visitadas. Pode apagar.'], ['down', 'Downloads', '3,8 GB', 'Atenção: são arquivos que você baixou e pode precisar.']];
+    const PAG = {
+      Tela: () => `<label>Brilho: ${v.brilho}%<input type="range" min="0" max="100" step="5" data-c="brilho" value="${v.brilho}"></label>`,
+      Som: () => `<label>Volume: ${v.vol}<input type="range" min="0" max="100" step="5" data-c="vol" value="${v.vol}"></label>`,
+      Armazenamento: () => (v.limpo ? '<p>✓ Limpeza feita. Espaço liberado.</p>' : `<p>Disco C: quase cheio. Marque o que pode ser apagado:</p>${TEMP.map(([k, n, t, o]) => `<label class="lin"><input type="checkbox" data-c="t-${k}"${v.temp[k] ? ' checked' : ''}><span><b>${n}</b> (${t})<small>${o}</small></span></label>`).join('')}<button type="button" class="btn" data-b="limpar">Remover arquivos</button>`),
+      'Impressoras e scanners': () => `<button type="button" class="btn" data-b="busca">Adicionar dispositivo</button>${v.busca ? `<p class="s">Encontradas na rede:</p>${['Girassol-Balcao', 'Vizinho-LaserPro'].filter((x) => !v.imps.includes(x)).map((x) => `<div class="lin"><span>🖨️ <b>${x}</b></span><button type="button" class="btn" data-b="add" data-x="${x}">Adicionar</button></div>`).join('')}` : ''}<p class="s">Instaladas:</p>${v.imps.map((x) => `<div class="lin"><span>🖨️ <b>${x}</b>${v.padrao === x ? ' · Padrão' : ''}</span>${v.padrao === x ? '' : `<button type="button" class="btn" data-b="padrao" data-x="${x}">Definir como padrão</button>`}</div>`).join('')}`,
+      'Wi-Fi': () => ['Girassol-Loja', 'WIFI_GRATIS_RAPIDO', 'Vizinho 2G'].map((x) => `<div class="lin"><span>${x === 'WIFI_GRATIS_RAPIDO' ? '🔓' : '🔒'} <b>${x}</b><small>${v.rede === x ? 'Conectado' : x === 'WIFI_GRATIS_RAPIDO' ? 'Aberta, sem senha' : 'Protegida por senha'}</small></span>${v.rede === x ? '' : v.abre === x ? '' : `<button type="button" class="btn" data-b="rede" data-x="${x}">Conectar</button>`}</div>${v.abre === x ? `<div class="lin"><label>Senha da rede <input type="text" data-c="senha" maxlength="30" autocomplete="off" spellcheck="false"></label><button type="button" class="btn" data-b="entrar">Avançar</button></div>${v.senhaErr ? '<p class="mal">Senha incorreta.</p>' : ''}` : ''}`).join(''),
+      'Aplicativos instalados': () => '<p>Editor de Planilhas</p><p>Navegador</p><p>Leitor de PDF</p>',
+      'Data e hora': () => `<p>Hora mostrada: <b>${FUSOS[v.fuso][2]}:05</b></p><label>Fuso horário <select data-c="fuso">${FUSOS.map((f, i) => `<option value="${i}"${i === v.fuso ? ' selected' : ''}>(UTC${f[0]}) ${f[1]}</option>`).join('')}</select></label>`,
+      'Tamanho do texto': () => `<p class="am" style="font-size:${v.textoTmp / 100}rem">Texto de exemplo</p><label>Tamanho: <b>${v.textoTmp}%</b><input type="range" min="100" max="225" step="5" data-c="textoTmp" value="${v.textoTmp}"></label><button type="button" class="btn" data-b="aplicar"${v.textoTmp === v.texto ? ' disabled' : ''}>Aplicar</button><p class="s">Em uso agora: ${v.texto}%</p>`,
+      'Windows Update': () => (v.upd === 0 ? '<p>Última verificação: há 45 dias.</p><button type="button" class="btn" data-b="verificar">Verificar se há atualizações</button>' : `<p>Atualização de segurança baixada. <b>É preciso reiniciar.</b></p><button type="button" class="btn" data-b="agora">Reiniciar agora</button><div class="lin"><label>Agendar para <select data-c="hora"><option value="">Escolha a hora</option>${['10:00', '14:30', '18:30'].map((h) => `<option${v.hora === h ? ' selected' : ''}>${h}</option>`).join('')}</select></label><button type="button" class="btn" data-b="agendar">Agendar reinício</button></div>${v.reinicio ? `<p>Reinício: <b>${v.reinicio}</b></p>` : ''}`),
+    };
+    const des = () => {
+      const m = v.cat == null ? null : MENU[v.cat], p = m && (m[2] ? v.pag : m[1]);
+      c.innerHTML = `<div class="lado">${MENU.map(([i, n], k) => `<button type="button" data-m="${k}" class="${v.cat === k ? 'on' : ''}">${i} ${n}</button>`).join('')}</div><div class="pag">${!m ? '<p>Escolha uma categoria ao lado.</p>' : !p ? `<h3>${m[1]}</h3>${m[2].map((x) => `<button type="button" class="ir" data-p="${esc(x)}">${x}<span>›</span></button>`).join('')}` : `<h3>${m[2] ? `<button type="button" class="lk" data-v>${m[1]}</button> › ` : ''}${p}</h3>${PAG[p] ? PAG[p]() : '<p>Nada para mudar aqui nesta missão.</p>'}`}</div>`;
+    };
+    const mudou = () => { des(); fim(v); };
+    c.onclick = (e) => {
+      const b = e.target.closest('button'); if (!b) return; const x = b.dataset.x;
+      if (b.dataset.m) { v.cat = +b.dataset.m; v.pag = null; return des(); } if (b.dataset.p) { v.pag = b.dataset.p; return des(); } if ('v' in b.dataset) { v.pag = null; return des(); }
+      const A = { limpar: () => { v.limpo = Object.keys(v.temp).filter((k) => v.temp[k]); if (v.limpo.includes('down') || v.limpo.length < 2) { fim(v); v.limpo = null; return false; } }, busca: () => { v.busca = true; }, add: () => { v.imps.push(x); }, padrao: () => { v.padrao = x; }, rede: () => { v.senhaErr = false; if (x === 'WIFI_GRATIS_RAPIDO') { v.rede = x; v.abre = null; } else v.abre = x; }, entrar: () => { const s = c.querySelector('[data-c=senha]').value.trim(); if (v.abre === 'Girassol-Loja' && s === 'Flor#2027') { v.rede = v.abre; v.abre = null; } else v.senhaErr = true; }, aplicar: () => { v.texto = v.textoTmp; }, verificar: () => { v.upd = 1; }, agora: () => { v.reinicio = 'agora'; }, agendar: () => { if (v.hora) v.reinicio = 'hoje, às ' + v.hora; } };
+      if (A[b.dataset.b] && A[b.dataset.b]() !== false) mudou();
+    };
+    c.onkeydown = (e) => { if (e.key === 'Enter' && e.target.dataset.c === 'senha') { const b = c.querySelector('[data-b=entrar]'); if (b) b.click(); } };
+    c.oninput = (e) => { const k = e.target.dataset.c; if (e.target.type === 'range') { v[k] = +e.target.value; e.target.previousElementSibling ? (e.target.previousElementSibling.textContent = v[k] + '%') : (e.target.previousSibling.textContent = (k === 'vol' ? 'Volume: ' : 'Brilho: ') + v[k] + (k === 'vol' ? '' : '%')); if (k === 'textoTmp') { c.querySelector('.am').style.fontSize = v[k] / 100 + 'rem'; c.querySelector('[data-b=aplicar]').disabled = v[k] === v.texto; } } };
+    c.onchange = (e) => { const k = e.target.dataset.c; if (!k || k === 'senha' || e.target.type === 'range') return; if (k.startsWith('t-')) { v.temp[k.slice(2)] = e.target.checked; return; } if (k === 'hora') { v.hora = e.target.value; return; } v[k] = +e.target.value; mudou(); };
+    des();
+  };
+
+  // fim(nome do programa desinstalado)
+  window.PAINEL = function (d, fim) {
+    const APPS = [['Editor de Planilhas', 'Girassol Software', '10/02/2026'], ['Leitor de PDF', 'Documentos Livres', '10/02/2026'], ['Super Ofertas Toolbar', 'Desconhecido', 'ontem'], ['Driver da impressora', 'Fabricante da impressora', '15/03/2026']];
+    const CAT = [['🛡️', 'Sistema e Segurança'], ['🌐', 'Rede e Internet'], ['🖨️', 'Hardware e Sons'], ['📦', 'Programas'], ['👤', 'Contas de Usuário'], ['🎨', 'Aparência e Personalização'], ['🕒', 'Relógio e Região'], ['♿', 'Facilidade de Acesso']];
+    const c = caixa(d, '🗂️ Painel de Controle', 'pc'), v = { onde: '', sel: null, conf: false, fora: [] };
+    const des = () => {
+      c.innerHTML = `<div class="pag">${v.onde === '' ? `<h3>Ajuste as configurações do computador</h3><div class="cats">${CAT.map(([i, n]) => `<button type="button" data-o="${n}"><i>${i}</i>${n}</button>`).join('')}</div>` : v.onde === 'Programas' ? '<h3><button type="button" class="lk" data-o="">Painel de Controle</button> › Programas</h3><button type="button" class="ir" data-o="lista">Programas e Recursos: desinstalar um programa<span>›</span></button>' : v.onde === 'lista' ? `<h3><button type="button" class="lk" data-o="Programas">Programas</button> › Programas e Recursos</h3><div class="ac"><button type="button" class="btn" data-d${v.sel == null ? ' disabled' : ''}>Desinstalar</button></div><table><thead><tr><th>Nome</th><th>Editor</th><th>Instalado em</th></tr></thead><tbody>${APPS.map((a, i) => (v.fora.includes(i) ? '' : `<tr data-i="${i}" class="${v.sel === i ? 'on' : ''}"><td><button type="button">${a[0]}</button></td><td>${a[1]}</td><td>${a[2]}</td></tr>`)).join('')}</tbody></table>${v.conf ? `<div class="pop"><p>Desinstalar <b>${APPS[v.sel][0]}</b>?</p><button type="button" class="btn" data-n>Não</button> <button type="button" class="btn pri" data-s>Sim</button></div>` : ''}` : `<h3><button type="button" class="lk" data-o="">Painel de Controle</button> › ${v.onde}</h3><p>Nada para mudar aqui nesta missão.</p>`}</div>`;
+    };
+    c.onclick = (e) => { const b = e.target.closest('button'), l = e.target.closest('tr[data-i]'); if (b && 'o' in b.dataset) { v.onde = b.dataset.o; v.sel = null; v.conf = false; } else if (l) { v.sel = +l.dataset.i; v.conf = false; } else if (b && 'd' in b.dataset) v.conf = true; else if (b && 'n' in b.dataset) v.conf = false; else if (b && 's' in b.dataset) { const n = APPS[v.sel][0], bom = n === 'Super Ofertas Toolbar'; if (bom) v.fora.push(v.sel); v.sel = null; v.conf = false; fim(n); } else return; des(); };
+    des();
+  };
+
+  window.TAREFAS = function (d, fim) {
+    const L = [['Navegador', '', '4%', '620 MB'], ['Editor de Planilhas', 'Não está respondendo', '31%', '1.140 MB'], ['Sistema de Vendas', '', '2%', '210 MB'], ['Explorador de Arquivos', '', '1%', '90 MB']], c = caixa(d, '📊 Gerenciador de Tarefas', 'pc'), v = { sel: null, fora: [] };
+    const des = () => { c.innerHTML = `<div class="pag"><div class="ac"><button type="button" class="btn" data-f${v.sel == null ? ' disabled' : ''}>Finalizar tarefa</button></div><table><thead><tr><th>Nome</th><th>Status</th><th>CPU</th><th>Memória</th></tr></thead><tbody>${L.map((a, i) => (v.fora.includes(i) ? '' : `<tr data-i="${i}" class="${v.sel === i ? 'on' : ''}"><td><button type="button">${a[0]}</button></td><td>${a[1]}</td><td>${a[2]}</td><td>${a[3]}</td></tr>`)).join('')}</tbody></table></div>`; };
+    c.onclick = (e) => { const l = e.target.closest('tr[data-i]'); if (l) v.sel = +l.dataset.i; else if (e.target.closest('[data-f]') && v.sel != null) { const n = L[v.sel][0]; if (n === 'Editor de Planilhas') v.fora.push(v.sel); v.sel = null; fim(n); } else return; des(); };
+    des();
+  };
+})();
